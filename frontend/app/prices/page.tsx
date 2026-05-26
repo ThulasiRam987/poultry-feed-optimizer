@@ -1,0 +1,180 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { useStore } from '@/lib/store'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
+import { Tags, Info, Copy, Check } from 'lucide-react'
+
+export default function PricesPage() {
+  const [mounted, setMounted] = useState(false)
+  const { ingredients, prices, setPrice, fixedCostPerTon, setFixedCostPerTon } = useStore()
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="h-10 bg-neutral-200 rounded-xl w-1/3" />
+        <div className="h-64 bg-neutral-200 rounded-2xl" />
+      </div>
+    )
+  }
+
+  const categories = [
+    { id: 'energy_grain', name: 'Energy Grains', badgeColor: 'bg-blue-50 text-blue-700 border-blue-200' },
+    { id: 'protein_source', name: 'Protein Sources', badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    { id: 'mineral', name: 'Minerals', badgeColor: 'bg-amber-50 text-amber-700 border-amber-200' },
+    { id: 'amino_acid', name: 'Amino Acids', badgeColor: 'bg-purple-50 text-purple-700 border-purple-200' },
+  ] as const
+
+  const handlePriceChange = (id: string, val: string) => {
+    let num = parseFloat(val) || 0
+    if (num < 0) num = 0
+    setPrice(id, num)
+  }
+
+  const handleFixedCostChange = (val: string) => {
+    let num = parseFloat(val) || 0
+    if (num < 0) num = 0
+    setFixedCostPerTon(num)
+  }
+
+  const handleCopyPrices = () => {
+    toast.success('Market prices synchronized with Formula Builder!', {
+      icon: <Check className="h-4 w-4 text-emerald-600" />,
+    })
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white border border-neutral-200/80 rounded-2xl shadow-sm">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Tags className="h-5 w-5 text-emerald-600" />
+            <h2 className="text-xl font-extrabold tracking-tight text-neutral-800">Local Market Prices</h2>
+          </div>
+          <p className="text-xs font-semibold text-neutral-400">
+            Define local ₹/kg rates. All updates automatically apply to current formulas.
+          </p>
+        </div>
+
+        <Button
+          onClick={handleCopyPrices}
+          variant="outline"
+          size="sm"
+          className="h-9 border-neutral-200/80 hover:bg-neutral-50 text-neutral-600 rounded-xl gap-1.5 font-bold text-xs shadow-sm hover:shadow"
+        >
+          <Copy className="h-3.5 w-3.5" />
+          Sync with Builder
+        </Button>
+      </div>
+
+      {/* Fixed Processing Cost Settings Card */}
+      <Card className="border-neutral-200/80 shadow-sm overflow-hidden bg-white">
+        <CardContent className="p-5 flex flex-col md:flex-row md:items-center gap-6">
+          <div className="space-y-2 max-w-xl">
+            <Label htmlFor="fixed-cost" className="text-xs font-extrabold uppercase text-neutral-400 tracking-wider">
+              Fixed Processing Cost per Ton (₹)
+            </Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id="fixed-cost"
+                type="number"
+                min={0}
+                value={fixedCostPerTon || ''}
+                onChange={(e) => handleFixedCostChange(e.target.value)}
+                className="h-10 w-32 font-bold text-sm rounded-xl border-neutral-200/80 focus-visible:ring-emerald-500/20"
+              />
+              <span className="text-sm font-semibold text-neutral-500">₹ / ton</span>
+            </div>
+          </div>
+
+          <div className="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 flex items-start gap-2.5 text-xs text-emerald-800 font-semibold leading-relaxed max-w-md">
+            <Info className="h-4.5 w-4.5 text-emerald-600 shrink-0 mt-0.5" />
+            <span>
+              Includes grinding, labour, unloading, and equipment utility costs.
+              This fee scales proportionally based on batch size (Default: ₹680/ton).
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Ingredient Prices Tables Grouped by Category */}
+      <div className="space-y-6">
+        {categories.map((cat) => {
+          const catIngredients = ingredients.filter((ing) => ing.category === cat.id)
+
+          if (catIngredients.length === 0) return null
+
+          return (
+            <div
+              key={cat.id}
+              className="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-sm"
+            >
+              {/* Category Sticky Header */}
+              <div className="px-6 py-3.5 bg-neutral-50/50 border-b border-neutral-100 flex items-center justify-between">
+                <span className="text-xs font-extrabold text-neutral-500 uppercase tracking-wider">
+                  {cat.name}
+                </span>
+                <Badge variant="outline" className={`text-[10px] font-bold py-0.5 rounded-full ${cat.badgeColor}`}>
+                  {catIngredients.length} Items
+                </Badge>
+              </div>
+
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader className="bg-neutral-50/10">
+                    <TableRow>
+                      <TableHead className="font-extrabold text-neutral-500 text-xs px-6 py-3">Ingredient</TableHead>
+                      <TableHead className="font-extrabold text-neutral-500 text-xs py-3 w-48 text-center">Market Rate</TableHead>
+                      <TableHead className="font-extrabold text-neutral-500 text-xs py-3 text-right pr-6 w-48">Unit</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-neutral-100 text-sm">
+                    {catIngredients.map((ing) => {
+                      const price = prices[ing.id] !== undefined ? prices[ing.id] : 0
+
+                      return (
+                        <TableRow key={ing.id} className="hover:bg-neutral-50/20">
+                          <TableCell className="px-6 py-3 font-semibold text-neutral-800">
+                            {ing.name}
+                          </TableCell>
+                          <TableCell className="py-3 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <span className="text-neutral-400 font-bold">₹</span>
+                              <Input
+                                type="number"
+                                min={0}
+                                step={0.1}
+                                value={price || ''}
+                                onChange={(e) => handlePriceChange(ing.id, e.target.value)}
+                                placeholder="0.00"
+                                className="h-9 w-28 text-center font-bold text-sm rounded-lg border-neutral-200/80 focus-visible:ring-emerald-500/20"
+                              />
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right pr-6 py-3 text-neutral-400 font-bold text-xs">
+                            per kg
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
