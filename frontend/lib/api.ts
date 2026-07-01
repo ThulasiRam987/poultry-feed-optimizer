@@ -51,6 +51,15 @@ export const api = {
       lysine_pct: ing.lysine_pct,
       methionine_pct: ing.methionine_pct,
       avail_phos_pct: ing.avail_phos_pct,
+      threonine_pct: ing.threonine_pct || 0,
+      methionine_cysteine_pct: ing.methionine_cysteine_pct || 0,
+      sodium_pct: ing.sodium_pct || 0,
+      chloride_pct: ing.chloride_pct || 0,
+      potassium_pct: ing.potassium_pct || 0,
+      linoleic_acid_pct: ing.linoleic_acid_pct || 0,
+      aflatoxin_b1_ppb: ing.aflatoxin_b1_ppb || 0,
+      free_gossypol_ppm: ing.free_gossypol_ppm || 0,
+      hydrocyanic_acid_ppm: ing.hydrocyanic_acid_ppm || 0,
     }))
 
     // Filter additives to only send active ones or just send all
@@ -92,6 +101,15 @@ export const api = {
         lysine_pct: ing.lysine_pct,
         methionine_pct: ing.methionine_pct,
         avail_phos_pct: ing.avail_phos_pct,
+        threonine_pct: ing.threonine_pct || 0,
+        methionine_cysteine_pct: ing.methionine_cysteine_pct || 0,
+        sodium_pct: ing.sodium_pct || 0,
+        chloride_pct: ing.chloride_pct || 0,
+        potassium_pct: ing.potassium_pct || 0,
+        linoleic_acid_pct: ing.linoleic_acid_pct || 0,
+        aflatoxin_b1_ppb: ing.aflatoxin_b1_ppb || 0,
+        free_gossypol_ppm: ing.free_gossypol_ppm || 0,
+        hydrocyanic_acid_ppm: ing.hydrocyanic_acid_ppm || 0,
       }))
 
     try {

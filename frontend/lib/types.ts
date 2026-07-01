@@ -10,6 +10,15 @@ export interface Ingredient {
   lysine_pct: number
   methionine_pct: number
   avail_phos_pct: number
+  threonine_pct: number
+  methionine_cysteine_pct: number
+  sodium_pct: number
+  chloride_pct: number
+  potassium_pct: number
+  linoleic_acid_pct: number
+  aflatoxin_b1_ppb: number
+  free_gossypol_ppm: number
+  hydrocyanic_acid_ppm: number
 }
 
 export interface Additive {
@@ -22,9 +31,9 @@ export interface NutrientTarget {
   name: string
   flock_type: string
   min_energy: number
-  max_energy: number
+  max_energy?: number
   min_cp: number
-  max_cp: number
+  max_cp?: number
   min_fat?: number
   max_fat?: number
   max_fibre?: number
@@ -33,6 +42,14 @@ export interface NutrientTarget {
   min_lysine: number
   min_methionine: number
   min_avail_phos: number
+  // New BIS 2024 target specs:
+  min_threonine?: number
+  min_methionine_cysteine?: number
+  min_sodium?: number
+  min_chloride?: number
+  min_potassium?: number
+  min_linoleic_acid?: number
+  category?: string
 }
 
 export interface IngredientCostDetail {
@@ -53,6 +70,15 @@ export interface CalculateResponse {
   lysine_pct: number
   methionine_pct: number
   avail_phos_pct: number
+  threonine_pct: number
+  methionine_cysteine_pct: number
+  sodium_pct: number
+  chloride_pct: number
+  potassium_pct: number
+  linoleic_acid_pct: number
+  aflatoxin_b1_ppb: number
+  free_gossypol_ppm: number
+  hydrocyanic_acid_ppm: number
   total_batch_kg: number
   ingredient_cost_total: number
   additive_cost_total: number

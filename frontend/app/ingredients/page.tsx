@@ -139,6 +139,15 @@ export default function IngredientsPage() {
       lysine_pct: parseFloat(newIngLysine) || 0,
       methionine_pct: parseFloat(newIngMethionine) || 0,
       avail_phos_pct: parseFloat(newIngAvailPhos) || 0,
+      threonine_pct: 0.0,
+      methionine_cysteine_pct: 0.0,
+      sodium_pct: 0.0,
+      chloride_pct: 0.0,
+      potassium_pct: 0.0,
+      linoleic_acid_pct: 0.0,
+      aflatoxin_b1_ppb: 0.0,
+      free_gossypol_ppm: 0.0,
+      hydrocyanic_acid_ppm: 0.0,
     }
 
     addIngredient(ing)

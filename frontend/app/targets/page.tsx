@@ -34,6 +34,15 @@ export default function TargetsPage() {
   // Zustand State
   const { targets, activeTarget, setActiveTarget, addTarget } = useStore()
 
+  // Group targets dynamically by category
+  const groupedTargets = targets.reduce<Record<string, typeof targets>>((acc, tgt) => {
+    const cat = tgt.category || 'Custom Target Profiles'
+    if (!acc[cat]) acc[cat] = []
+    acc[cat].push(tgt)
+    return acc
+  }, {})
+
+
   // Dialog State
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
 
@@ -97,9 +106,9 @@ export default function TargetsPage() {
       name: name.trim(),
       flock_type: flockType,
       min_energy: parseFloat(minEnergy) || 0,
-      max_energy: parseFloat(maxEnergy) || 0,
+      max_energy: maxEnergy ? parseFloat(maxEnergy) : undefined,
       min_cp: parseFloat(minCP) || 0,
-      max_cp: parseFloat(maxCP) || 0,
+      max_cp: maxCP ? parseFloat(maxCP) : undefined,
       max_fibre: parseFloat(maxFibre) || undefined,
       min_calcium: parseFloat(minCalcium) || 0,
       max_calcium: parseFloat(maxCalcium) || undefined,
@@ -176,103 +185,137 @@ export default function TargetsPage() {
         </div>
       )}
 
-      {/* Target Profiles Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {targets.map((tgt) => {
-          const isActive = activeTarget?.name === tgt.name
-          const isBroiler = tgt.flock_type === 'broiler'
-          const isLayer = tgt.flock_type === 'layer'
-          const isBreeder = tgt.flock_type === 'breeder'
+      {/* Target Profiles Grouped Layout */}
+      <div className="space-y-12">
+        {Object.keys(groupedTargets).map((groupName) => (
+          <div key={groupName} className="space-y-4">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-neutral-400 border-b border-neutral-100 pb-2">
+              {groupName}
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {groupedTargets[groupName].map((tgt) => {
+                const isActive = activeTarget?.name === tgt.name
+                const isBroiler = tgt.flock_type === 'broiler'
+                const isLayer = tgt.flock_type === 'layer'
+                const isBreeder = tgt.flock_type === 'breeder'
 
-          let flockColorBadge = 'bg-blue-50 text-blue-700 border-blue-150'
-          if (isLayer) flockColorBadge = 'bg-amber-50 text-amber-700 border-amber-150'
-          if (isBreeder) flockColorBadge = 'bg-purple-50 text-purple-700 border-purple-150'
-          if (tgt.flock_type === 'custom') flockColorBadge = 'bg-indigo-50 text-indigo-700 border-indigo-150'
+                let flockColorBadge = 'bg-blue-50 text-blue-700 border-blue-150'
+                if (isLayer) flockColorBadge = 'bg-amber-50 text-amber-700 border-amber-150'
+                if (isBreeder) flockColorBadge = 'bg-purple-50 text-purple-700 border-purple-150'
+                if (tgt.flock_type === 'custom') flockColorBadge = 'bg-indigo-50 text-indigo-700 border-indigo-150'
 
-          return (
-            <Card
-              key={tgt.name}
-              className={`flex flex-col transition-all duration-300 rounded-2xl overflow-hidden group shadow-sm bg-white ${
-                isActive 
-                  ? 'border-2 border-emerald-500 shadow-md shadow-emerald-500/5 ring-1 ring-emerald-500/20' 
-                  : 'border-neutral-200/80 hover:border-neutral-300 hover:shadow'
-              }`}
-            >
-              <CardHeader className="pb-4 border-b border-neutral-100 bg-neutral-50/10">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    <CardTitle className="text-base font-extrabold tracking-tight text-neutral-800">
-                      {tgt.name}
-                    </CardTitle>
-                    <Badge variant="outline" className={`text-[10px] font-extrabold uppercase py-0.5 rounded-full ${flockColorBadge}`}>
-                      {tgt.flock_type}
-                    </Badge>
-                  </div>
-                  {isActive && (
-                    <Badge className="bg-emerald-500 hover:bg-emerald-500 text-white font-extrabold text-[9px] rounded-full border-none shadow-sm shadow-emerald-500/10 px-2 py-0.5">
-                      Active
-                    </Badge>
-                  )}
-                </div>
-              </CardHeader>
-              
-              <CardContent className="py-5 flex-1 space-y-3.5">
-                <div className="grid grid-cols-2 gap-y-3.5 gap-x-2 text-xs font-semibold text-neutral-500">
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] uppercase text-neutral-400 font-extrabold tracking-wider">Metab. Energy</span>
-                    <p className="font-extrabold text-neutral-800">{tgt.min_energy} - {tgt.max_energy} <span className="text-neutral-400 text-[10px]">kcal</span></p>
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] uppercase text-neutral-400 font-extrabold tracking-wider">Crude Protein</span>
-                    <p className="font-extrabold text-neutral-800">{tgt.min_cp}% - {tgt.max_cp}%</p>
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] uppercase text-neutral-400 font-extrabold tracking-wider">Calcium</span>
-                    <p className="font-extrabold text-neutral-800">
-                      ≥{tgt.min_calcium}% {tgt.max_calcium ? `(Max ${tgt.max_calcium}%)` : ''}
-                    </p>
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] uppercase text-neutral-400 font-extrabold tracking-wider">Av. Phosphorus</span>
-                    <p className="font-extrabold text-neutral-800">≥{tgt.min_avail_phos}%</p>
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] uppercase text-neutral-400 font-extrabold tracking-wider">Lysine</span>
-                    <p className="font-extrabold text-neutral-800">≥{tgt.min_lysine}%</p>
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] uppercase text-neutral-400 font-extrabold tracking-wider">Methionine</span>
-                    <p className="font-extrabold text-neutral-800">≥{tgt.min_methionine}%</p>
-                  </div>
-                </div>
-              </CardContent>
+                return (
+                  <Card
+                    key={tgt.name}
+                    className={`flex flex-col transition-all duration-300 rounded-2xl overflow-hidden group shadow-sm bg-white ${
+                      isActive 
+                        ? 'border-2 border-emerald-500 shadow-md shadow-emerald-500/5 ring-1 ring-emerald-500/20' 
+                        : 'border-neutral-200/80 hover:border-neutral-300 hover:shadow'
+                    }`}
+                  >
+                    <CardHeader className="pb-3.5 border-b border-neutral-100 bg-neutral-50/10">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <CardTitle className="text-sm font-extrabold tracking-tight text-neutral-800">
+                            {tgt.name}
+                          </CardTitle>
+                          <Badge variant="outline" className={`text-[9px] font-extrabold uppercase py-0.5 rounded-full ${flockColorBadge}`}>
+                            {tgt.flock_type}
+                          </Badge>
+                        </div>
+                        {isActive && (
+                          <Badge className="bg-emerald-500 hover:bg-emerald-500 text-white font-extrabold text-[9px] rounded-full border-none shadow-sm shadow-emerald-500/10 px-2 py-0.5">
+                            Active
+                          </Badge>
+                        )}
+                      </div>
+                    </CardHeader>
+                    
+                    <CardContent className="py-4 flex-1 space-y-3 bg-neutral-50/10">
+                      <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 text-[11px] font-semibold text-neutral-500">
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Metab. Energy</span>
+                          <p className="font-extrabold text-neutral-800">{tgt.min_energy}{tgt.max_energy ? `–${tgt.max_energy}` : ''} <span className="text-neutral-400 text-[10px]">kcal</span></p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Crude Protein</span>
+                          <p className="font-extrabold text-neutral-800">{tgt.min_cp}%{tgt.max_cp ? `–${tgt.max_cp}%` : ''}</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Calcium</span>
+                          <p className="font-extrabold text-neutral-800">
+                            {tgt.min_calcium}%{tgt.max_calcium ? `–${tgt.max_calcium}%` : ''}
+                          </p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Av. Phosphorus</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_avail_phos}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Lysine</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_lysine}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Methionine</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_methionine}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Threonine</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_threonine || 0}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Met + Cys</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_methionine_cysteine || 0}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Sodium</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_sodium || 0}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Chloride</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_chloride || 0}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Potassium</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_potassium || 0}%</p>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Linoleic Acid</span>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_linoleic_acid || 0}%</p>
+                        </div>
+                      </div>
+                    </CardContent>
 
-              <CardFooter className="pt-4 border-t border-neutral-100 bg-neutral-50/5 p-4 mt-auto">
-                <Button
-                  onClick={() => handleSelectTarget(tgt)}
-                  className={`w-full font-bold text-xs rounded-xl h-9.5 gap-1.5 transition-all duration-200 ${
-                    isActive 
-                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200' 
-                      : 'bg-neutral-800 hover:bg-neutral-900 text-white shadow-sm'
-                  }`}
-                >
-                  {isActive ? (
-                    <>
-                      Active Profile Selected
-                      <Sparkles className="h-3.5 w-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      Use Target Profile
-                      <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </>
-                  )}
-                </Button>
-              </CardFooter>
-            </Card>
-          )
-        })}
+                    <CardFooter className="pt-4 border-t border-neutral-100 bg-neutral-50/5 p-4 mt-auto">
+                      <Button
+                        onClick={() => handleSelectTarget(tgt)}
+                        className={`w-full font-bold text-xs rounded-xl h-9.5 gap-1.5 transition-all duration-200 ${
+                          isActive 
+                            ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200' 
+                            : 'bg-neutral-800 hover:bg-neutral-900 text-white shadow-sm'
+                        }`}
+                      >
+                        {isActive ? (
+                          <>
+                            Active Profile Selected
+                            <Sparkles className="h-3.5 w-3.5" />
+                          </>
+                        ) : (
+                          <>
+                            Use Target Profile
+                            <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          </>
+                        )}
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </div>
+
 
       {/* Add Custom Target Dialog */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>

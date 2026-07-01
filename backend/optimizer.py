@@ -16,62 +16,90 @@ class OptimizerService:
             return OptimizeResponse(success=False, message="No ingredients provided.",
                                     optimized_quantities={}, formulation=None)
 
-        # Objective: minimise total ingredient cost
+        # objective: minimise total ingredient cost
         prices = np.array([i.price_per_kg for i in available_ingredients])
 
-        # Nutrient matrix: rows = ingredients, cols = 8 nutrients
-        # Columns: energy, cp/100, fat/100, fibre/100, ca/100, lys/100, met/100, ap/100
-        N = np.array([
-            [i.energy_kcal,
-             i.cp_pct    / 100.0,
-             i.fat_pct   / 100.0,
-             i.fibre_pct / 100.0,
-             i.calcium_pct / 100.0,
-             i.lysine_pct  / 100.0,
-             i.methionine_pct / 100.0,
-             i.avail_phos_pct / 100.0]
-            for i in available_ingredients
-        ])
+        # Strict Property-to-Key Matrix Mapping System (no positional indices)
+        NUTRIENT_MAP = {
+            "energy": ("min_energy", "max_energy", "energy_kcal", 1.0),
+            "cp": ("min_cp", "max_cp", "cp_pct", 100.0),
+            "fat": ("min_fat", "max_fat", "fat_pct", 100.0),
+            "fibre": (None, "max_fibre", "fibre_pct", 100.0),
+            "calcium": ("min_calcium", "max_calcium", "calcium_pct", 100.0),
+            "lysine": ("min_lysine", None, "lysine_pct", 100.0),
+            "methionine": ("min_methionine", None, "methionine_pct", 100.0),
+            "avail_phos": ("min_avail_phos", None, "avail_phos_pct", 100.0),
+            "threonine": ("min_threonine", None, "threonine_pct", 100.0),
+            "methionine_cysteine": ("min_methionine_cysteine", None, "methionine_cysteine_pct", 100.0),
+            "sodium": ("min_sodium", None, "sodium_pct", 100.0),
+            "chloride": ("min_chloride", None, "chloride_pct", 100.0),
+            "potassium": ("min_potassium", None, "potassium_pct", 100.0),
+            "linoleic_acid": ("min_linoleic_acid", None, "linoleic_acid_pct", 100.0),
+        }
 
         # scipy linprog: minimise c @ x  subject to  A_ub @ x <= b_ub
         # For >= constraints negate both sides.
         A_ub, b_ub = [], []
 
-        # Minimum nutrient constraints (scaled dynamically per batch)
-        # nutrient_j_per_kg * total_kg >= min_j  →  -N[:,j] @ x <= -min_j * requested_batch_kg
-        minimums = [
-            (0, target.min_energy),       # energy kcal/kg × requested_batch_kg
-            (1, target.min_cp / 100.0),
-            (4, target.min_calcium / 100.0),
-            (5, target.min_lysine / 100.0),
-            (6, target.min_methionine / 100.0),
-            (7, target.min_avail_phos / 100.0),
-        ]
-        for col, min_val in minimums:
-            if min_val and min_val > 0:
-                A_ub.append(-N[:, col])
-                b_ub.append(-min_val * requested_batch_kg)
- 
-        # Maximum nutrient constraints (scaled dynamically per batch)
-        maximums = [
-            (0, target.max_energy),
-            (1, target.max_cp / 100.0 if target.max_cp else None),
-            (2, target.max_fat / 100.0 if target.max_fat else None),
-            (3, target.max_fibre / 100.0 if target.max_fibre else None),
-            (4, target.max_calcium / 100.0 if target.max_calcium else None),
-        ]
-        for col, max_val in maximums:
-            if max_val:
-                A_ub.append(N[:, col])
-                b_ub.append(max_val * requested_batch_kg)
- 
+        for key, (min_key, max_key, ing_attr, divisor) in NUTRIENT_MAP.items():
+            # Get coefficient vector for this nutrient across all ingredients
+            coeff = np.array([getattr(i, ing_attr, 0.0) / divisor for i in available_ingredients])
+
+            # Enforce minimum constraint if defined and greater than zero
+            if min_key:
+                min_val = getattr(target, min_key, None)
+                if min_val is not None and min_val > 0.0:
+                    A_ub.append(-coeff)
+                    b_ub.append(-(min_val / divisor) * requested_batch_kg)
+
+            # Enforce maximum constraint if defined and greater than zero
+            if max_key:
+                max_val = getattr(target, max_key, None)
+                if max_val is not None and max_val > 0.0:
+                    A_ub.append(coeff)
+                    b_ub.append((max_val / divisor) * requested_batch_kg)
+
+        # Toxicological safety constraints:
+        # 1. Aflatoxin B1 <= 20.0 ppb
+        aflatoxin_coeffs = np.array([getattr(i, "aflatoxin_b1_ppb", 0.0) for i in available_ingredients])
+        if np.any(aflatoxin_coeffs > 0):
+            A_ub.append(aflatoxin_coeffs)
+            b_ub.append(20.0 * requested_batch_kg)
+
+        # 2. Free Gossypol <= 20.0 ppm
+        gossypol_coeffs = np.array([getattr(i, "free_gossypol_ppm", 0.0) for i in available_ingredients])
+        if np.any(gossypol_coeffs > 0):
+            A_ub.append(gossypol_coeffs)
+            b_ub.append(20.0 * requested_batch_kg)
+
+        # 3. Hydrocyanic Acid <= 10.0 ppm
+        hcn_coeffs = np.array([getattr(i, "hydrocyanic_acid_ppm", 0.0) for i in available_ingredients])
+        if np.any(hcn_coeffs > 0):
+            A_ub.append(hcn_coeffs)
+            b_ub.append(10.0 * requested_batch_kg)
+
         # Use strict equality matching the EXACT requested batch size
         ones = np.ones(n)
         A_eq = [ones]
         b_eq = [requested_batch_kg]  # Locks onto exactly requested weight (e.g. 50kg, 100kg, 1000kg)
- 
-        # Upper bound: allow any single ingredient to take up to the entire batch size
-        bounds = [(0.0, requested_batch_kg) for _ in range(n)]
+
+        # Medically important antibiotics (Clause 4.2 compliance)
+        ANTIBIOTIC_KEYWORDS = [
+            "colistin", "tetracycline", "chlortetracycline", "oxytetracycline",
+            "bacitracin", "tylosin", "virginiamycin", "erythromycin", "neomycin",
+            "gentamicin", "amoxicillin", "ampicillin", "penicillin", "streptomycin",
+            "ciprofloxacin", "enrofloxacin", "growth promoter", "antibiotic", "antimicrobial"
+        ]
+
+        # Upper bound: allow any single ingredient to take up to the entire batch size,
+        # EXCEPT medically important antibiotics which are locked to zero (x = 0)
+        bounds = []
+        for ing in available_ingredients:
+            name_lower = ing.name.lower()
+            if any(kw in name_lower for kw in ANTIBIOTIC_KEYWORDS):
+                bounds.append((0.0, 0.0))
+            else:
+                bounds.append((0.0, requested_batch_kg))
  
         result = linprog(
             prices,

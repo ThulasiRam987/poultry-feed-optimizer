@@ -14,6 +14,17 @@ class IngredientInput(BaseModel):
     lysine_pct: float
     methionine_pct: float
     avail_phos_pct: float
+    # New BIS 2024 Fields:
+    threonine_pct: float = 0.0
+    methionine_cysteine_pct: float = 0.0
+    sodium_pct: float = 0.0
+    chloride_pct: float = 0.0
+    potassium_pct: float = 0.0
+    linoleic_acid_pct: float = 0.0
+    # Toxicological markers (ppm/ppb) for constraints:
+    aflatoxin_b1_ppb: float = 0.0
+    free_gossypol_ppm: float = 0.0
+    hydrocyanic_acid_ppm: float = 0.0
 
 class AdditiveInput(BaseModel):
     name: str
@@ -24,9 +35,9 @@ class NutrientTarget(BaseModel):
     name: str
     flock_type: str
     min_energy: float
-    max_energy: float
+    max_energy: Optional[float] = None
     min_cp: float
-    max_cp: float
+    max_cp: Optional[float] = None
     min_fat: Optional[float] = None
     max_fat: Optional[float] = None
     max_fibre: Optional[float] = None
@@ -35,6 +46,14 @@ class NutrientTarget(BaseModel):
     min_lysine: float
     min_methionine: float
     min_avail_phos: float
+    # New BIS 2024 target specs:
+    min_threonine: Optional[float] = 0.0
+    min_methionine_cysteine: Optional[float] = 0.0
+    min_sodium: Optional[float] = 0.0
+    min_chloride: Optional[float] = 0.0
+    min_potassium: Optional[float] = 0.0
+    min_linoleic_acid: Optional[float] = 0.0
+    category: Optional[str] = None
 
 class IngredientCostDetail(BaseModel):
     ingredient_id: str
@@ -60,6 +79,17 @@ class CalculateResponse(BaseModel):
     lysine_pct: float
     methionine_pct: float
     avail_phos_pct: float
+    # New BIS 2024 Fields:
+    threonine_pct: float = 0.0
+    methionine_cysteine_pct: float = 0.0
+    sodium_pct: float = 0.0
+    chloride_pct: float = 0.0
+    potassium_pct: float = 0.0
+    linoleic_acid_pct: float = 0.0
+    # Toxicological markers (ppm/ppb) for constraints:
+    aflatoxin_b1_ppb: float = 0.0
+    free_gossypol_ppm: float = 0.0
+    hydrocyanic_acid_ppm: float = 0.0
     # Batch totals
     total_batch_kg: float
     # Cost breakdown

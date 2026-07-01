@@ -38,6 +38,12 @@ export default function CostPanel({
     { key: 'lysine_pct', label: 'Lysine', unit: '%', max: 5, minKey: 'min_lysine', maxKey: 'max_lysine' },
     { key: 'methionine_pct', label: 'Methionine', unit: '%', max: 5, minKey: 'min_methionine', maxKey: 'max_methionine' },
     { key: 'avail_phos_pct', label: 'Avail. Phosphorus', unit: '%', max: 5, minKey: 'min_avail_phos', maxKey: 'max_avail_phos' },
+    { key: 'threonine_pct', label: 'Threonine', unit: '%', max: 5, minKey: 'min_threonine', maxKey: 'max_threonine' },
+    { key: 'methionine_cysteine_pct', label: 'Met + Cys', unit: '%', max: 5, minKey: 'min_methionine_cysteine', maxKey: 'max_methionine_cysteine' },
+    { key: 'sodium_pct', label: 'Sodium', unit: '%', max: 2, minKey: 'min_sodium', maxKey: 'max_sodium' },
+    { key: 'chloride_pct', label: 'Chloride', unit: '%', max: 2, minKey: 'min_chloride', maxKey: 'max_chloride' },
+    { key: 'potassium_pct', label: 'Potassium', unit: '%', max: 2, minKey: 'min_potassium', maxKey: 'max_potassium' },
+    { key: 'linoleic_acid_pct', label: 'Linoleic Acid', unit: '%', max: 5, minKey: 'min_linoleic_acid', maxKey: 'max_linoleic_acid' },
   ] as const
 
   return (

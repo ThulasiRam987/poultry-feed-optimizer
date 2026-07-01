@@ -38,6 +38,19 @@ class FormulationEngine:
         total_lys_kg   = sum(i.quantity_kg * i.lysine_pct / 100.0  for i in active)
         total_met_kg   = sum(i.quantity_kg * i.methionine_pct / 100.0 for i in active)
         total_ap_kg    = sum(i.quantity_kg * i.avail_phos_pct / 100.0 for i in active)
+        
+        # New BIS 2024 Fields:
+        total_threonine_kg = sum(i.quantity_kg * i.threonine_pct / 100.0 for i in active)
+        total_met_cys_kg = sum(i.quantity_kg * i.methionine_cysteine_pct / 100.0 for i in active)
+        total_sodium_kg = sum(i.quantity_kg * i.sodium_pct / 100.0 for i in active)
+        total_chloride_kg = sum(i.quantity_kg * i.chloride_pct / 100.0 for i in active)
+        total_potassium_kg = sum(i.quantity_kg * i.potassium_pct / 100.0 for i in active)
+        total_linoleic_kg = sum(i.quantity_kg * i.linoleic_acid_pct / 100.0 for i in active)
+        
+        # Toxicological markers (weighted average ppb/ppm in batch)
+        total_aflatoxin = sum(i.quantity_kg * i.aflatoxin_b1_ppb for i in active)
+        total_gossypol = sum(i.quantity_kg * i.free_gossypol_ppm for i in active)
+        total_hydrocyanic = sum(i.quantity_kg * i.hydrocyanic_acid_ppm for i in active)
 
         # ── FINAL PROFILE ─────────────────────────────────────────────────────
         # Replicates Excel row 19 (C19:J19):
@@ -53,6 +66,17 @@ class FormulationEngine:
             "lysine_pct":         round(total_lys_kg   / total_batch_kg * 100.0, 4),
             "methionine_pct":     round(total_met_kg   / total_batch_kg * 100.0, 4),
             "avail_phos_pct":     round(total_ap_kg    / total_batch_kg * 100.0, 4),
+            
+            # New BIS 2024 Fields:
+            "threonine_pct":           round(total_threonine_kg / total_batch_kg * 100.0, 4),
+            "methionine_cysteine_pct": round(total_met_cys_kg / total_batch_kg * 100.0, 4),
+            "sodium_pct":              round(total_sodium_kg / total_batch_kg * 100.0, 4),
+            "chloride_pct":            round(total_chloride_kg / total_batch_kg * 100.0, 4),
+            "potassium_pct":           round(total_potassium_kg / total_batch_kg * 100.0, 4),
+            "linoleic_acid_pct":       round(total_linoleic_kg / total_batch_kg * 100.0, 4),
+            "aflatoxin_b1_ppb":        round(total_aflatoxin / total_batch_kg, 4),
+            "free_gossypol_ppm":       round(total_gossypol / total_batch_kg, 4),
+            "hydrocyanic_acid_ppm":    round(total_hydrocyanic / total_batch_kg, 4),
         }
 
         # ── COST CALCULATION ─────────────────────────────────────────────────
@@ -87,6 +111,14 @@ class FormulationEngine:
         if ingredient_cost_total == 0:
             warnings.append("All ingredient prices are zero — enter market prices for an accurate cost.")
 
+        # Toxic safety threshold warning checks:
+        if profile["aflatoxin_b1_ppb"] > 20.0:
+            warnings.append(f"Aflatoxin B1 level is unsafe ({profile['aflatoxin_b1_ppb']:.2f} ppb). The safe limit is 20 ppb.")
+        if profile["free_gossypol_ppm"] > 20.0:
+            warnings.append(f"Free Gossypol level is unsafe ({profile['free_gossypol_ppm']:.2f} ppm). The safe limit is 20 ppm.")
+        if profile["hydrocyanic_acid_ppm"] > 10.0:
+            warnings.append(f"Hydrocyanic Acid level is unsafe ({profile['hydrocyanic_acid_ppm']:.2f} ppm). The safe limit is 10 ppm.")
+
         return CalculateResponse(
             **profile,
             total_batch_kg=round(total_batch_kg, 3),
@@ -100,9 +132,15 @@ class FormulationEngine:
         )
 
     def _empty_result(self, fixed_cost_per_ton: float) -> CalculateResponse:
-        zero = {"energy_kcal_per_kg": 0, "cp_pct": 0, "fat_pct": 0,
-                "fibre_pct": 0, "calcium_pct": 0, "lysine_pct": 0,
-                "methionine_pct": 0, "avail_phos_pct": 0}
+        zero = {
+            "energy_kcal_per_kg": 0, "cp_pct": 0, "fat_pct": 0,
+            "fibre_pct": 0, "calcium_pct": 0, "lysine_pct": 0,
+            "methionine_pct": 0, "avail_phos_pct": 0,
+            # New BIS 2024 Fields:
+            "threonine_pct": 0, "methionine_cysteine_pct": 0, "sodium_pct": 0,
+            "chloride_pct": 0, "potassium_pct": 0, "linoleic_acid_pct": 0,
+            "aflatoxin_b1_ppb": 0, "free_gossypol_ppm": 0, "hydrocyanic_acid_ppm": 0
+        }
         return CalculateResponse(
             **zero, total_batch_kg=0, ingredient_cost_total=0,
             additive_cost_total=0, fixed_cost=fixed_cost_per_ton,

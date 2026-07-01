@@ -11,7 +11,6 @@ interface IngredientAccordionProps {
   quantities: Record<string, number>
   prices: Record<string, number>
   onQuantityChange: (id: string, qty: number) => void
-  onPriceChange: (id: string, price: number) => void
   requestedBatchKg: number
 }
 
@@ -20,7 +19,6 @@ export default function IngredientAccordion({
   quantities,
   prices,
   onQuantityChange,
-  onPriceChange,
   requestedBatchKg,
 }: IngredientAccordionProps) {
   const categories = [
@@ -42,16 +40,12 @@ export default function IngredientAccordion({
     onQuantityChange(id, num)
   }
 
-  const handlePriceChangeLocal = (id: string, val: string) => {
-    let num = parseFloat(val) || 0
-    if (num < 0) num = 0
-    onPriceChange(id, num)
-  }
-
   return (
     <Accordion defaultValue={['energy_grain', 'protein_source']} className="space-y-4">
       {categories.map((cat) => {
-        const catIngredients = ingredients.filter((i) => i.category === cat.id)
+        const catIngredients = ingredients.filter((i) => i.category === cat.id && (prices[i.id] || 0) > 0)
+        
+        if (catIngredients.length === 0) return null
         
         // Compute active counts and cost contributions
         const activeCount = catIngredients.filter((i) => (quantities[i.id] || 0) > 0).length
@@ -118,7 +112,15 @@ export default function IngredientAccordion({
                       </div>
 
                       {/* Inputs & Outputs */}
-                      <div className="flex items-center gap-4 shrink-0">
+                      <div className="flex items-center gap-6 shrink-0">
+                        {/* Static Price Tag */}
+                        <div className="flex flex-col items-start gap-1 w-20">
+                          <span className="text-[10px] text-neutral-400 font-extrabold uppercase">Price</span>
+                          <span className="text-xs font-bold text-neutral-600 h-9 flex items-center shrink-0">
+                            ₹{price.toFixed(2)} <span className="text-[10px] font-semibold text-neutral-400 ml-0.5">/kg</span>
+                          </span>
+                        </div>
+ 
                         {/* Qty Input */}
                         <div className="flex flex-col items-start gap-1">
                           <label className="text-[10px] text-neutral-400 font-extrabold uppercase">Quantity (kg)</label>
@@ -130,28 +132,14 @@ export default function IngredientAccordion({
                             value={qty || ''}
                             onChange={(e) => handleQtyChangeLocal(ing.id, e.target.value)}
                             placeholder="0"
-                            className="h-9 w-20 text-center font-bold text-sm rounded-lg border-neutral-200/80 focus-visible:ring-emerald-500/20"
+                            className="h-9 w-24 text-center font-bold text-sm rounded-lg border-neutral-200/80 focus-visible:ring-emerald-500/20"
                           />
                         </div>
-
-                        {/* Price Input */}
-                        <div className="flex flex-col items-start gap-1">
-                          <label className="text-[10px] text-neutral-400 font-extrabold uppercase">Price (₹/kg)</label>
-                          <Input
-                            type="number"
-                            min={0}
-                            step={0.1}
-                            value={price || ''}
-                            onChange={(e) => handlePriceChangeLocal(ing.id, e.target.value)}
-                            placeholder="0.0"
-                            className="h-9 w-20 text-center font-bold text-sm rounded-lg border-neutral-200/80 focus-visible:ring-emerald-500/20"
-                          />
-                        </div>
-
+ 
                         {/* Total Cost Display */}
-                        <div className="flex flex-col items-end gap-1 w-20">
+                        <div className="flex flex-col items-end gap-1 w-24">
                           <span className="text-[10px] text-neutral-400 font-extrabold uppercase">Total Cost</span>
-                          <span className="text-sm font-extrabold text-neutral-700 h-9 flex items-center">
+                          <span className="text-sm font-black text-emerald-600 h-9 flex items-center">
                             ₹{cost.toFixed(2)}
                           </span>
                         </div>

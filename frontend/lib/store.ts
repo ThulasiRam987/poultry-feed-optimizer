@@ -111,17 +111,41 @@ export const useStore = create<AppStore>()(
         savedFormulas: s.savedFormulas.filter(f => f.id !== id)
       })),
       clearAllSavedFormulas: () => set({ savedFormulas: [] }),
-      resetToDefaults: () => set({
-        ingredients: DEFAULT_INGREDIENTS,
+      resetToDefaults: () => set(s => ({
         quantities: {},
-        additives: DEFAULT_ADDITIVES.map(name => ({ name, quantity_kg: 0, price_per_kg: 0 })),
-        prices: {},
-        activeTarget: null,
-        fixedCostPerTon: 680,
+        additives: s.additives.map(add => ({ ...add, quantity_kg: 0 })),
         result: null,
-        requestedBatchKg: 1000,
-      }),
+      })),
     }),
-    { name: 'feedformulator-storage' }
+    { 
+      name: 'feedformulator-storage',
+      version: 4,
+      migrate: (persistedState: any, version: number) => {
+        if (version < 3) {
+          // Safe baseline reset to sync with the new BIS 2024 database arrays
+          return {
+            ingredients: DEFAULT_INGREDIENTS,
+            quantities: {},
+            additives: DEFAULT_ADDITIVES.map(name => ({ name, quantity_kg: 0, price_per_kg: 0 })),
+            prices: {},
+            targets: DEFAULT_TARGETS,
+            activeTarget: null,
+            fixedCostPerTon: 680,
+            requestedBatchKg: 1000,
+            result: null,
+            savedFormulas: [],
+          }
+        }
+        if (version < 4) {
+          // Update the targets array to reflect the removed Broiler Feeds maximum values
+          return {
+            ...persistedState,
+            targets: DEFAULT_TARGETS,
+            activeTarget: null, // Clear active target to force selector update
+          }
+        }
+        return persistedState
+      }
+    }
   )
 )

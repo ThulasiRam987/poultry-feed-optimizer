@@ -9,11 +9,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
-import { Tags, Info, Copy, Check } from 'lucide-react'
+import { Tags, Info, Copy, Check, Search } from 'lucide-react'
 
 export default function PricesPage() {
   const [mounted, setMounted] = useState(false)
-  const { ingredients, prices, setPrice, fixedCostPerTon, setFixedCostPerTon } = useStore()
+  const [searchQuery, setSearchQuery] = useState('')
+  const { 
+    ingredients, 
+    prices, 
+    setPrice, 
+    fixedCostPerTon, 
+    setFixedCostPerTon,
+    additives,
+    updateAdditive
+  } = useStore()
 
   useEffect(() => {
     setMounted(true)
@@ -108,10 +117,35 @@ export default function PricesPage() {
         </CardContent>
       </Card>
 
+      {/* Search Input Bar Card */}
+      <div className="flex items-center gap-3 p-4 bg-white border border-neutral-200/80 rounded-2xl shadow-sm focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+        <Search className="h-5 w-5 text-neutral-400 shrink-0" />
+        <Input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search ingredients or additives by name..."
+          className="h-10 text-sm font-semibold border-none focus-visible:ring-0 p-0 placeholder-neutral-400 bg-transparent flex-1 focus-visible:outline-none"
+        />
+        {searchQuery && (
+          <Button
+            onClick={() => setSearchQuery('')}
+            variant="ghost"
+            size="sm"
+            className="h-8 rounded-lg text-neutral-400 hover:text-neutral-600 font-bold px-2.5 text-xs bg-neutral-50"
+          >
+            Clear
+          </Button>
+        )}
+      </div>
+
       {/* Ingredient Prices Tables Grouped by Category */}
       <div className="space-y-6">
         {categories.map((cat) => {
-          const catIngredients = ingredients.filter((ing) => ing.category === cat.id)
+          const catIngredients = ingredients.filter((ing) => 
+            ing.category === cat.id && 
+            ing.name.toLowerCase().includes(searchQuery.toLowerCase())
+          )
 
           if (catIngredients.length === 0) return null
 
@@ -175,6 +209,87 @@ export default function PricesPage() {
           )
         })}
       </div>
+ 
+      {/* Additives, Medicines & Salts Price Table */}
+      {(() => {
+        const filteredAdditives = additives.filter((add) => 
+          add.name.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        
+        if (filteredAdditives.length === 0) return null
+
+        return (
+          <div className="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-sm">
+            <div className="px-6 py-3.5 bg-neutral-50/50 border-b border-neutral-100 flex items-center justify-between">
+              <span className="text-xs font-extrabold text-neutral-500 uppercase tracking-wider">
+                Additives, Medicines & Salts
+              </span>
+              <Badge variant="outline" className="text-[10px] font-bold py-0.5 rounded-full bg-purple-50 text-purple-700 border-purple-200">
+                {filteredAdditives.length} Items
+              </Badge>
+            </div>
+ 
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-neutral-50/10">
+                  <TableRow>
+                    <TableHead className="font-extrabold text-neutral-500 text-xs px-6 py-3">Additive/Medicine</TableHead>
+                    <TableHead className="font-extrabold text-neutral-500 text-xs py-3 w-48 text-center">Market Rate</TableHead>
+                    <TableHead className="font-extrabold text-neutral-500 text-xs py-3 text-right pr-6 w-48">Unit</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-neutral-100 text-sm">
+                  {additives.map((add, idx) => {
+                    // Only render if it matches query (we must preserve index for store mapping!)
+                    if (!add.name.toLowerCase().includes(searchQuery.toLowerCase())) return null
+
+                    return (
+                      <TableRow key={add.name} className="hover:bg-neutral-50/20 animate-fade-in">
+                        <TableCell className="px-6 py-3 font-semibold text-neutral-800">
+                          {add.name}
+                        </TableCell>
+                        <TableCell className="py-3 text-center">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <span className="text-neutral-400 font-bold">₹</span>
+                            <Input
+                              type="number"
+                              min={0}
+                              step={0.1}
+                              value={add.price_per_kg || ''}
+                              onChange={(e) => {
+                                let num = parseFloat(e.target.value) || 0
+                                if (num < 0) num = 0
+                                updateAdditive(idx, { price_per_kg: num })
+                              }}
+                              placeholder="0.00"
+                              className="h-9 w-28 text-center font-bold text-sm rounded-lg border-neutral-200/80 focus-visible:ring-emerald-500/20"
+                            />
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right pr-6 py-3 text-neutral-400 font-bold text-xs">
+                          per kg
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* Empty Search Results Card */}
+      {ingredients.filter(ing => ing.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 &&
+       additives.filter(add => add.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
+         <div className="p-12 text-center border border-neutral-200/80 bg-white rounded-2xl shadow-sm space-y-3">
+           <Info className="h-8 w-8 text-neutral-300 mx-auto animate-pulse" />
+           <h3 className="text-sm font-extrabold text-neutral-800 tracking-tight">No Matching Materials Found</h3>
+           <p className="text-xs font-semibold text-neutral-400 leading-normal max-w-sm mx-auto">
+             We couldn't find anything matching "{searchQuery}". Check your spelling or try keywords like "Maize", "Soya", or "Salt".
+           </p>
+         </div>
+      )}
     </div>
   )
 }
