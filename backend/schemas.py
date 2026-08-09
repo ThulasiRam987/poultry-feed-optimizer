@@ -25,6 +25,9 @@ class IngredientInput(BaseModel):
     aflatoxin_b1_ppb: float = 0.0
     free_gossypol_ppm: float = 0.0
     hydrocyanic_acid_ppm: float = 0.0
+    # Per-ingredient optimizer inclusion bounds (kg):
+    min_inclusion_kg: float = 0.0   # 0 = no minimum enforced
+    max_inclusion_kg: float = 0.0   # 0 = no cap (uses full batch_kg as upper bound)
 
 class AdditiveInput(BaseModel):
     name: str
@@ -67,7 +70,7 @@ class CalculateRequest(BaseModel):
     ingredients: List[IngredientInput]
     additives: List[AdditiveInput] = []
     requested_batch_kg: float = 1000.0
-    fixed_cost_per_ton: float = 680.0
+    fixed_cost_per_ton: float = 0.0
 
 class CalculateResponse(BaseModel):
     # Nutrient profile
@@ -107,10 +110,11 @@ class OptimizeRequest(BaseModel):
     available_ingredients: List[IngredientInput]
     target: NutrientTarget
     requested_batch_kg: float = 1000.0
-    fixed_cost_per_ton: float = 680.0
+    fixed_cost_per_ton: float = 0.0
 
 class OptimizeResponse(BaseModel):
     success: bool
     message: str
     optimized_quantities: Dict[str, float]   # ingredient_id → kg
     formulation: Optional[CalculateResponse] = None
+    current_formulation: Optional[CalculateResponse] = None

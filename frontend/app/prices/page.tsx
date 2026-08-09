@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
-import { Tags, Info, Copy, Check, Search } from 'lucide-react'
+import { Tags, Info, Copy, Check, Search, Sparkles } from 'lucide-react'
 
 export default function PricesPage() {
   const [mounted, setMounted] = useState(false)
@@ -21,7 +21,9 @@ export default function PricesPage() {
     fixedCostPerTon, 
     setFixedCostPerTon,
     additives,
-    updateAdditive
+    updateAdditive,
+    tourStep,
+    setTourStep
   } = useStore()
 
   useEffect(() => {
@@ -86,6 +88,38 @@ export default function PricesPage() {
           Sync with Builder
         </Button>
       </div>
+
+      {/* Tour Step 2 Guide Banner */}
+      {tourStep === 2 && (
+        <div className="p-5 bg-gradient-to-r from-emerald-500 to-green-600 rounded-2xl text-white shadow-lg space-y-3.5 border border-emerald-400/20 animate-fade-in">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-yellow-300 animate-pulse" />
+            <h3 className="text-xs font-black tracking-wider uppercase">Onboarding Tour: Step 2 of 4</h3>
+          </div>
+          <p className="text-xs font-bold leading-normal text-emerald-50">
+            Please search for raw materials (e.g. Maize, Soya Bean Meal, Salt) and enter their market price per kg.
+            Once you have priced your active ingredients (enter at least 5 prices to optimize), click the button below to proceed to the Formula Builder.
+          </p>
+          <div className="pt-1 flex items-center gap-3">
+            <a href="/formula">
+              <Button
+                onClick={() => setTourStep(3)}
+                className="bg-white hover:bg-neutral-50 text-emerald-700 font-extrabold text-xs h-9 px-5 rounded-xl gap-1.5 shadow"
+              >
+                Proceed to Formula Builder
+                <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              </Button>
+            </a>
+            <Button
+              onClick={() => setTourStep(0)}
+              variant="ghost"
+              className="text-emerald-100 hover:text-white font-bold text-xs h-9 hover:bg-white/10 rounded-xl"
+            >
+              Skip Onboarding
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Fixed Processing Cost Settings Card */}
       <Card className="border-neutral-200/80 shadow-sm overflow-hidden bg-white">

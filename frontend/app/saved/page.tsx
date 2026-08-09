@@ -81,6 +81,9 @@ export default function SavedFormulasPage() {
     
     // Restore prices record
     useStore.setState({ prices: formula.prices })
+
+    // Restore inclusion bounds (may be absent in older saved formulas)
+    useStore.setState({ inclusions: formula.inclusions ?? {} })
     
     // Find and restore target
     const target = targets.find(t => t.name === formula.targetName) || null
@@ -281,12 +284,15 @@ export default function SavedFormulasPage() {
                                 <TableHead className="font-extrabold text-[10px] text-neutral-400 uppercase h-9 px-4">Ingredient Name</TableHead>
                                 <TableHead className="font-extrabold text-[10px] text-neutral-400 uppercase h-9 text-center w-28">Quantity</TableHead>
                                 <TableHead className="font-extrabold text-[10px] text-neutral-400 uppercase h-9 text-center w-24">Price/kg</TableHead>
+                                <TableHead className="font-extrabold text-[10px] text-neutral-400 uppercase h-9 text-center w-24">Min Incl.</TableHead>
+                                <TableHead className="font-extrabold text-[10px] text-neutral-400 uppercase h-9 text-center w-24">Max Incl.</TableHead>
                                 <TableHead className="font-extrabold text-[10px] text-neutral-400 uppercase h-9 text-right w-28 pr-4">Total Cost</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody className="text-xs divide-y divide-neutral-50 font-semibold text-neutral-800">
                               {formula.result.ingredient_details.map((ing) => {
                                 const proportion = ((ing.quantity_kg / formula.result.total_batch_kg) * 100).toFixed(1)
+                                const incl = formula.inclusions?.[ing.ingredient_id]
                                 return (
                                   <TableRow key={ing.ingredient_id}>
                                     <TableCell className="px-4 py-2.5">{ing.name}</TableCell>
@@ -294,6 +300,18 @@ export default function SavedFormulasPage() {
                                       {ing.quantity_kg.toFixed(1)} kg <span className="text-[10px] text-neutral-400 font-medium">({proportion}%)</span>
                                     </TableCell>
                                     <TableCell className="py-2.5 text-center text-neutral-400">₹{ing.price_per_kg.toFixed(1)}</TableCell>
+                                    <TableCell className="py-2.5 text-center">
+                                      {incl && incl.min_kg > 0
+                                        ? <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">{incl.min_kg} kg</span>
+                                        : <span className="text-neutral-300 text-[10px]">—</span>
+                                      }
+                                    </TableCell>
+                                    <TableCell className="py-2.5 text-center">
+                                      {incl && incl.max_kg > 0
+                                        ? <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-100">{incl.max_kg} kg</span>
+                                        : <span className="text-neutral-300 text-[10px]">—</span>
+                                      }
+                                    </TableCell>
                                     <TableCell className="py-2.5 text-right pr-4 text-neutral-700">₹{ing.cost.toFixed(2)}</TableCell>
                                   </TableRow>
                                 )

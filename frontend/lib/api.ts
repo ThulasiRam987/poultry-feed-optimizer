@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Ingredient, Additive, NutrientTarget, CalculateResponse } from './types'
+import { Ingredient, Additive, NutrientTarget, CalculateResponse, IngredientInclusion } from './types'
 
 // Use environment variable or default to localhost:8000
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api'
@@ -80,18 +80,20 @@ export const api = {
 
   optimize: async (
     ingredients: Ingredient[],
+    quantities: Record<string, number>,
     prices: Record<string, number>,
+    inclusions: Record<string, IngredientInclusion>,
     target: NutrientTarget,
     fixedCostPerTon: number,
     requestedBatchKg: number = 1000.0
   ) => {
-    // Map available ingredients with their prices
+    // Map available ingredients with their prices and inclusion bounds
     const availableIngredients = ingredients
       .filter((ing) => (prices[ing.id] || 0) > 0)
       .map((ing) => ({
         ingredient_id: ing.id,
         name: ing.name,
-        quantity_kg: 0, // optimizer computes this
+        quantity_kg: quantities[ing.id] || 0, // Pass user's current quantities
         price_per_kg: prices[ing.id],
         energy_kcal: ing.energy_kcal,
         cp_pct: ing.cp_pct,
@@ -110,6 +112,8 @@ export const api = {
         aflatoxin_b1_ppb: ing.aflatoxin_b1_ppb || 0,
         free_gossypol_ppm: ing.free_gossypol_ppm || 0,
         hydrocyanic_acid_ppm: ing.hydrocyanic_acid_ppm || 0,
+        min_inclusion_kg: inclusions[ing.id]?.min_kg ?? 0,
+        max_inclusion_kg: inclusions[ing.id]?.max_kg ?? 0,
       }))
 
     try {

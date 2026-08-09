@@ -5,7 +5,7 @@ class FormulationEngine:
     def calculate(self,
                   ingredients: list[IngredientInput],
                   additives: list[AdditiveInput],
-                  fixed_cost_per_ton: float = 680.0,
+                  fixed_cost_per_ton: float = 0.0,
                   requested_batch_kg: float = 1000.0) -> CalculateResponse:
 
         warnings = []

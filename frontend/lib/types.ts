@@ -1,3 +1,8 @@
+export interface IngredientInclusion {
+  min_kg: number  // minimum kg the optimizer must include (0 = no minimum)
+  max_kg: number  // maximum kg the optimizer may include (0 = no cap, uses full batch)
+}
+
 export interface Ingredient {
   id: string
   name: string
@@ -96,6 +101,7 @@ export interface SavedFormula {
   quantities: Record<string, number>
   additives: Additive[]
   prices: Record<string, number>
+  inclusions: Record<string, IngredientInclusion>  // min/max kg bounds per ingredient
   result: CalculateResponse
   targetName?: string
 }

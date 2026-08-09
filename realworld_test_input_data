@@ -1,0 +1,519 @@
+# Real-World Test Data for Poultry Feed Optimizer
+
+All prices reflect **Indian market rates (Aug 2026)**. Nutrient targets are from **BIS IS 1374:2024**.
+
+---
+
+## Master Ingredient Price List (₹/kg)
+
+| Ingredient | `ingredient_id` | Price (₹/kg) | Category |
+|:---|:---|---:|:---|
+| Maize | `maize` | 22.00 | Energy Grain |
+| Bajra | `bajra` | 20.00 | Energy Grain |
+| Soy Extract (48% CP) | `soy_extract` | 58.00 | Protein Source |
+| Soy Meal (44% CP) | `soy_meal` | 52.00 | Protein Source |
+| Groundnut Extract | `groundnut_extract` | 45.00 | Protein Source |
+| Fish Meal (45% CP) | `fish_meal` | 90.00 | Protein Source |
+| DDGS (Corn) | `ddgs_corn` | 14.00 | Protein Source |
+| Rice Bran DOC | `rice_bran_doc` | 16.00 | Protein Source |
+| Wheat Bran | `wheat_bran` | 18.00 | Protein Source |
+| Fullfat Soy | `fullfat_soy` | 55.00 | Protein Source |
+| Vegetable Fat | `vegetable_fat` | 105.00 | Energy Grain |
+| Limestone Powder | `limestone_powder` | 4.00 | Mineral |
+| Dicalcium Phosphate | `dicalcium_phosphate` | 62.00 | Mineral |
+| Sodium Chloride (Salt) | `sodium_chloride` | 8.00 | Mineral |
+| Shell Grit | `shell_grit` | 5.00 | Mineral |
+| Bone Meal | `bone_meal` | 28.00 | Mineral |
+| L-Lysine HCl (99%) | `lysine` | 145.00 | Amino Acid |
+| DL-Methionine (99%) | `methionine` | 262.00 | Amino Acid |
+
+---
+
+## Standard Additive Pricing
+
+| Additive | Typical Dose (kg/ton) | Price (₹/kg) |
+|:---|---:|---:|
+| Trace Mineral Premix | 1.0 – 2.5 | 130.00 |
+| Vitamin Premix | 0.5 – 1.5 | 380.00 |
+| Toxin Binder | 0.5 – 2.0 | 95.00 |
+| Choline Chloride 60% | 0.5 – 1.0 | 110.00 |
+| Enzyme (Phytase) | 0.1 – 0.5 | 950.00 |
+| Acidifier | 0.5 – 1.0 | 85.00 |
+| Liver Powder | 0.25 – 0.5 | 200.00 |
+
+---
+
+## Min / Max Inclusion Bounds (kg per 1000 kg batch)
+
+| Ingredient | `ingredient_id` | Min (kg) | Max (kg) | Rationale |
+|:---|:---|---:|---:|:---|
+| Maize | `maize` | 400 | 650 | Primary energy; 40%–65% |
+| Bajra | `bajra` | 0 | 100 | Alt grain; limit 10% (tannins) |
+| Soy Extract | `soy_extract` | 100 | 350 | Core protein; 10%–35% |
+| Soy Meal | `soy_meal` | 0 | 350 | Alternate to Soy Extract |
+| Groundnut Extract | `groundnut_extract` | 0 | 100 | Aflatoxin risk – cap 10% |
+| Fish Meal | `fish_meal` | 0 | 80 | Limit 8% — odour, cost |
+| DDGS (Corn) | `ddgs_corn` | 0 | 100 | Limit 10% for digestibility |
+| Rice Bran DOC | `rice_bran_doc` | 0 | 150 | High fibre — limit 15% |
+| Wheat Bran | `wheat_bran` | 0 | 100 | High fibre — limit 10% |
+| Fullfat Soy | `fullfat_soy` | 0 | 200 | Limit 20%; fat becomes excessive |
+| Vegetable Fat | `vegetable_fat` | 0 | 40 | Supplemental energy; max 4% |
+| Limestone Powder | `limestone_powder` | 5 | 100 | Calcium source; higher for layers |
+| Dicalcium Phosphate | `dicalcium_phosphate` | 5 | 25 | Ca + P; 0.5%–2.5% |
+| Sodium Chloride | `sodium_chloride` | 2 | 5 | Salt; 0.2%–0.5% |
+| Shell Grit | `shell_grit` | 0 | 80 | Layer diets only; up to 8% |
+| Bone Meal | `bone_meal` | 0 | 30 | Ca:P source; max 3% |
+| L-Lysine HCl | `lysine` | 0 | 5 | Synthetic AA; max 0.5% |
+| DL-Methionine | `methionine` | 0 | 5 | Synthetic AA; max 0.5% |
+
+---
+
+---
+
+# B. LAYER FEEDS (COMMERCIAL EGG PRODUCTION) — Minimum Targets
+
+---
+
+### B1. Chick Feed for Layer (CFL) [0–8 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2800 kcal/kg |
+| Crude Protein | ≥ 20.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.45% |
+| Lysine | ≥ 1.00% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.68% |
+| Met + Cys | ≥ 0.65% |
+| Sodium | ≥ 0.18% |
+| Chloride | ≥ 0.18% |
+| Potassium | ≥ 0.53% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### B2. Grower Feed for Layer (GFL) [9–16 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2500 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.40% |
+| Lysine | ≥ 0.70% |
+| Methionine | ≥ 0.35% |
+| Threonine | ≥ 0.58% |
+| Met + Cys | ≥ 0.59% |
+| Sodium | ≥ 0.18% |
+| Chloride | ≥ 0.18% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### B3. Pre-Lay Feed for Layer (PFL) [17–18 Weeks or 5% Production]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2500 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 2.00% |
+| Av. Phosphorus | ≥ 0.40% |
+| Lysine | ≥ 0.70% |
+| Methionine | ≥ 0.35% |
+| Threonine | ≥ 0.58% |
+| Met + Cys | ≥ 0.59% |
+| Sodium | ≥ 0.18% |
+| Chloride | ≥ 0.18% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### B4. Layer Feed for Phase I (LFP-I) [19–45 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2600 kcal/kg |
+| Crude Protein | ≥ 18.0% |
+| Calcium | ≥ 3.75% |
+| Av. Phosphorus | ≥ 0.35% |
+| Lysine | ≥ 0.70% |
+| Methionine | ≥ 0.35% |
+| Threonine | ≥ 0.52% |
+| Met + Cys | ≥ 0.65% |
+| Sodium | ≥ 0.15% |
+| Chloride | ≥ 0.15% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### B5. Layer Feed for Phase II (LFP-II) [46–72 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2400 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 4.00% |
+| Av. Phosphorus | ≥ 0.33% |
+| Lysine | ≥ 0.65% |
+| Methionine | ≥ 0.30% |
+| Threonine | ≥ 0.52% |
+| Met + Cys | ≥ 0.61% |
+| Sodium | ≥ 0.15% |
+| Chloride | ≥ 0.15% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+---
+
+# C. BROILER BREEDER FEEDS — Minimum Targets
+
+---
+
+### C1. Breeder Chick Feed for Broiler (BCFB) [0–6 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2650 kcal/kg |
+| Crude Protein | ≥ 20.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.40% |
+| Lysine | ≥ 0.85% |
+| Methionine | ≥ 0.45% |
+| Threonine | ≥ 0.70% |
+| Met + Cys | ≥ 0.50% |
+| Sodium | ≥ 0.20% |
+| Chloride | ≥ 0.18% |
+| Potassium | ≥ 0.53% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### C2. Breeder Grower Feed for Broiler (BGFB) [7–20 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2800 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.45% |
+| Lysine | ≥ 1.00% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.60% |
+| Met + Cys | ≥ 0.52% |
+| Sodium | ≥ 0.15% |
+| Chloride | ≥ 0.15% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### C3. Breeder Pre-Lay Feed for Broiler (BPFB) [21–23 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2800 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 2.00% |
+| Av. Phosphorus | ≥ 0.45% |
+| Lysine | ≥ 1.00% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.60% |
+| Met + Cys | ≥ 0.52% |
+| Sodium | ≥ 0.15% |
+| Chloride | ≥ 0.15% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### C4. Breeder Layer Feed for Broiler (BLFB) [Week 23+]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2700 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 3.50% |
+| Av. Phosphorus | ≥ 0.45% |
+| Lysine | ≥ 0.80% |
+| Methionine | ≥ 0.45% |
+| Threonine | ≥ 0.52% |
+| Met + Cys | ≥ 0.55% |
+| Sodium | ≥ 0.17% |
+| Chloride | ≥ 0.13% |
+| Potassium | ≥ 0.42% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### C5. Breeder Broiler Feed for Male (BBFM) [Week 23+]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2750 kcal/kg |
+| Crude Protein | ≥ 14.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.40% |
+| Lysine | ≥ 0.80% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.48% |
+| Met + Cys | ≥ 0.50% |
+| Sodium | ≥ 0.15% |
+| Chloride | ≥ 0.13% |
+| Potassium | ≥ 0.42% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+---
+
+# D. LAYER BREEDER FEEDS — Minimum Targets
+
+---
+
+### D1. Chick Feed for Layer Breeder (CFLB) [0–8 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2800 kcal/kg |
+| Crude Protein | ≥ 20.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.45% |
+| Lysine | ≥ 0.95% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.68% |
+| Met + Cys | ≥ 0.65% |
+| Sodium | ≥ 0.18% |
+| Chloride | ≥ 0.18% |
+| Potassium | ≥ 0.53% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### D2. Grower Feed for Layer Breeder (GFLB) [9–16 Weeks]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2600 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.35% |
+| Lysine | ≥ 0.70% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.58% |
+| Met + Cys | ≥ 0.59% |
+| Sodium | ≥ 0.18% |
+| Chloride | ≥ 0.18% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### D3. Pre-Lay Feed for Layer Breeder (PFLB) [17–18 Weeks or 5% Egg]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2600 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 2.00% |
+| Av. Phosphorus | ≥ 0.35% |
+| Lysine | ≥ 0.70% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.58% |
+| Met + Cys | ≥ 0.59% |
+| Sodium | ≥ 0.18% |
+| Chloride | ≥ 0.18% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### D4. Breeder Layer Feed (BLF) [Week 19+]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2600 kcal/kg |
+| Crude Protein | ≥ 17.0% |
+| Calcium | ≥ 3.80% |
+| Av. Phosphorus | ≥ 0.40% |
+| Lysine | ≥ 0.70% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.52% |
+| Met + Cys | ≥ 0.65% |
+| Sodium | ≥ 0.15% |
+| Chloride | ≥ 0.15% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+### D5. Breeder Layer Feed for Male (BLFM) [Week 19+]
+
+| Nutrient | Minimum Value |
+|:---|---:|
+| Metab. Energy | 2600 kcal/kg |
+| Crude Protein | ≥ 16.0% |
+| Calcium | ≥ 1.00% |
+| Av. Phosphorus | ≥ 0.40% |
+| Lysine | ≥ 0.80% |
+| Methionine | ≥ 0.40% |
+| Threonine | ≥ 0.52% |
+| Met + Cys | ≥ 0.65% |
+| Sodium | ≥ 0.15% |
+| Chloride | ≥ 0.15% |
+| Potassium | ≥ 0.50% |
+| Linoleic Acid | ≥ 1.0% |
+
+---
+
+---
+
+# Test Scenarios
+
+---
+
+## Scenario 1: Broiler Grower Feed — 1000 kg `/calculate`
+
+> **Target:** Broiler Grower Feed (BGF) [11–21 Days]
+> Energy ≥ 3050 | CP ≥ 21.0% | Ca ≥ 1.00% | Lysine ≥ 1.20% | Methionine ≥ 0.50% | Av.P ≥ 0.46% | Fibre ≤ 5.0%
+
+### Ingredients
+
+| Ingredient | `ingredient_id` | Qty (kg) | Price (₹/kg) | Min | Max |
+|:---|:---|---:|---:|---:|---:|
+| Maize | `maize` | 540 | 22.00 | 400 | 650 |
+| Soy Extract | `soy_extract` | 310 | 58.00 | 100 | 350 |
+| Fish Meal | `fish_meal` | 50 | 90.00 | 0 | 80 |
+| Rice Bran DOC | `rice_bran_doc` | 40 | 16.00 | 0 | 150 |
+| Vegetable Fat | `vegetable_fat` | 20 | 105.00 | 0 | 40 |
+| Limestone Powder | `limestone_powder` | 14 | 4.00 | 5 | 20 |
+| Dicalcium Phosphate | `dicalcium_phosphate` | 15 | 62.00 | 5 | 25 |
+| Sodium Chloride | `sodium_chloride` | 3 | 8.00 | 2 | 5 |
+| L-Lysine | `lysine` | 3 | 145.00 | 0 | 5 |
+| DL-Methionine | `methionine` | 2 | 262.00 | 0 | 5 |
+| **Subtotal** | | **997** | | | |
+
+### Additives
+
+| Additive | Qty (kg) | Price (₹/kg) |
+|:---|---:|---:|
+| Trace Mineral Premix | 1.5 | 130.00 |
+| Vitamin Premix | 1.0 | 380.00 |
+| Toxin Binder | 0.5 | 95.00 |
+
+**Batch = 1000 kg** | **Fixed cost/ton = ₹850**
+
+### Expected Output
+
+| Nutrient | Expected | Target | Status |
+|:---|---:|:---|:---|
+| Energy (kcal/kg) | ~3,110 | ≥ 3050 | ✅ |
+| Crude Protein (%) | ~22.5 | ≥ 21.0 | ✅ |
+| Fibre (%) | ~1.8 | ≤ 5.0 | ✅ |
+| Calcium (%) | ~1.25 | ≥ 1.00 | ✅ |
+| Lysine (%) | ~1.45 | ≥ 1.20 | ✅ |
+| Methionine (%) | ~0.67 | ≥ 0.50 | ✅ |
+| Av. Phosphorus (%) | ~0.52 | ≥ 0.46 | ✅ |
+| **Total Cost** | **~₹34,970** | | |
+| **Cost/kg** | **~₹34.97** | | |
+
+---
+
+## Scenario 2: Broiler Starter Feed — 500 kg `/optimize`
+
+> **Target:** Broiler Starter Feed (BSF) [1–10 Days]
+> Energy ≥ 3000 | CP ≥ 22.5% | Ca ≥ 1.00% | Lysine ≥ 1.30% | Methionine ≥ 0.50% | Av.P ≥ 0.48%
+
+Set `quantity_kg = 0` for all. The solver determines quantities. Bounds scaled to 500 kg.
+
+| Ingredient | `ingredient_id` | Price (₹/kg) | Min (kg) | Max (kg) |
+|:---|:---|---:|---:|---:|
+| Maize | `maize` | 22.00 | 200 | 325 |
+| Soy Extract | `soy_extract` | 58.00 | 50 | 200 |
+| Fish Meal | `fish_meal` | 90.00 | 0 | 40 |
+| Vegetable Fat | `vegetable_fat` | 105.00 | 0 | 20 |
+| Limestone Powder | `limestone_powder` | 4.00 | 3 | 10 |
+| Dicalcium Phosphate | `dicalcium_phosphate` | 62.00 | 3 | 15 |
+| Sodium Chloride | `sodium_chloride` | 8.00 | 1 | 3 |
+| L-Lysine | `lysine` | 145.00 | 0 | 3 |
+| DL-Methionine | `methionine` | 262.00 | 0 | 3 |
+
+**Batch = 500 kg** | **Fixed cost/ton = ₹850**
+
+Expected: `success: true`, cost ~₹36–38/kg (ton-equivalent).
+
+---
+
+## Scenario 3: Layer Feed Phase-I — 1000 kg `/calculate`
+
+> **Target:** Layer Feed for Phase I (LFP-I) [19–45 Weeks]
+> Energy ≥ 2600 | CP ≥ 18.0% | Ca ≥ 3.75% | Lysine ≥ 0.70% | Methionine ≥ 0.35% | Av.P ≥ 0.35% | Fibre ≤ 9.0%
+
+### Ingredients
+
+| Ingredient | `ingredient_id` | Qty (kg) | Price (₹/kg) | Min | Max |
+|:---|:---|---:|---:|---:|---:|
+| Maize | `maize` | 480 | 22.00 | 400 | 650 |
+| Soy Meal | `soy_meal` | 230 | 52.00 | 100 | 350 |
+| Rice Bran DOC | `rice_bran_doc` | 100 | 16.00 | 0 | 150 |
+| DDGS (Corn) | `ddgs_corn` | 50 | 14.00 | 0 | 100 |
+| Limestone Powder | `limestone_powder` | 80 | 4.00 | 40 | 100 |
+| Shell Grit | `shell_grit` | 25 | 5.00 | 0 | 80 |
+| Dicalcium Phosphate | `dicalcium_phosphate` | 12 | 62.00 | 5 | 25 |
+| Sodium Chloride | `sodium_chloride` | 3 | 8.00 | 2 | 5 |
+| L-Lysine | `lysine` | 1.0 | 145.00 | 0 | 5 |
+| DL-Methionine | `methionine` | 1.5 | 262.00 | 0 | 5 |
+| **Subtotal** | | **982.5** | | | |
+
+### Additives
+
+| Additive | Qty (kg) | Price (₹/kg) |
+|:---|---:|---:|
+| Trace Mineral Premix | 2.0 | 130.00 |
+| Vitamin Premix | 1.5 | 380.00 |
+| Choline Chloride 60% | 0.5 | 110.00 |
+| Enzyme (Phytase) | 0.25 | 950.00 |
+| Toxin Binder | 1.0 | 95.00 |
+
+**Total batch ≈ 987.75 kg** | **Fixed cost/ton = ₹750** | **Requested batch = 1000 kg**
+
+> [!IMPORTANT]
+> Batch is intentionally under 1000 kg → should trigger a **batch weight warning**.
+
+### Expected Output
+
+| Nutrient | Expected | Target | Status |
+|:---|---:|:---|:---|
+| Energy (kcal/kg) | ~2,720 | ≥ 2600 | ✅ |
+| Crude Protein (%) | ~18.4 | ≥ 18.0 | ✅ |
+| Fibre (%) | ~4.1 | ≤ 9.0 | ✅ |
+| Calcium (%) | ~4.10 | ≥ 3.75 | ✅ |
+| Lysine (%) | ~0.82 | ≥ 0.70 | ✅ |
+| Methionine (%) | ~0.48 | ≥ 0.35 | ✅ |
+| Av. Phosphorus (%) | ~0.36 | ≥ 0.35 | ✅ |
+| **Total Cost** | **~₹27,978** | | |
+| **Cost/kg** | **~₹28.32** | | |
+| **Warning** | `"Batch total is 987.8 kg..."` | | ⚠️ |
+
+---
+
+## Feature Coverage Matrix
+
+| Feature | Sc. 1 | Sc. 2 | Sc. 3 |
+|:---|:---:|:---:|:---:|
+| `/calculate` endpoint | ✅ | | ✅ |
+| `/optimize` endpoint | | ✅ | |
+| 1000 kg batch | ✅ | | ✅ |
+| 500 kg small batch | | ✅ | |
+| Broiler target | ✅ | ✅ | |
+| Layer target (high Ca) | | | ✅ |
+| Additives with cost | ✅ | | ✅ |
+| Min/Max inclusion bounds | ✅ | ✅ | ✅ |
+| Fixed cost/ton scaling | ✅ | ✅ | ✅ |
+| Batch weight warning | | | ✅ |
+| LP solver + relaxation | | ✅ | |

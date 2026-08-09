@@ -235,17 +235,15 @@ export default function TargetsPage() {
                       <div className="grid grid-cols-2 gap-y-2.5 gap-x-2 text-[11px] font-semibold text-neutral-500">
                         <div className="space-y-0.5">
                           <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Metab. Energy</span>
-                          <p className="font-extrabold text-neutral-800">{tgt.min_energy}{tgt.max_energy ? `–${tgt.max_energy}` : ''} <span className="text-neutral-400 text-[10px]">kcal</span></p>
+                          <p className="font-extrabold text-neutral-800">{tgt.min_energy} <span className="text-neutral-400 text-[10px]">kcal</span></p>
                         </div>
                         <div className="space-y-0.5">
                           <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Crude Protein</span>
-                          <p className="font-extrabold text-neutral-800">{tgt.min_cp}%{tgt.max_cp ? `–${tgt.max_cp}%` : ''}</p>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_cp}%</p>
                         </div>
                         <div className="space-y-0.5">
                           <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Calcium</span>
-                          <p className="font-extrabold text-neutral-800">
-                            {tgt.min_calcium}%{tgt.max_calcium ? `–${tgt.max_calcium}%` : ''}
-                          </p>
+                          <p className="font-extrabold text-neutral-800">≥{tgt.min_calcium}%</p>
                         </div>
                         <div className="space-y-0.5">
                           <span className="text-[9px] uppercase text-neutral-400 font-extrabold tracking-wider">Av. Phosphorus</span>

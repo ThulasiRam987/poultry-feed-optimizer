@@ -9,32 +9,33 @@ class OptimizerService:
                  available_ingredients: list[IngredientInput],
                  target: NutrientTarget,
                  requested_batch_kg: float = 1000.0,
-                 fixed_cost_per_ton: float = 680.0) -> OptimizeResponse:
+                 fixed_cost_per_ton: float = 0.0) -> OptimizeResponse:
 
         n = len(available_ingredients)
+        engine = FormulationEngine()
+        
+        # Calculate current formulation details based on user's current quantities
+        current_ingredients = [ing for ing in available_ingredients if ing.quantity_kg > 0.0]
+        current_formulation = engine.calculate(
+            ingredients=current_ingredients,
+            additives=[],
+            fixed_cost_per_ton=fixed_cost_per_ton,
+            requested_batch_kg=requested_batch_kg
+        )
+        
         if n == 0:
             return OptimizeResponse(success=False, message="No ingredients provided.",
-                                    optimized_quantities={}, formulation=None)
+                                    optimized_quantities={}, formulation=None, current_formulation=current_formulation)
 
         # objective: minimise total ingredient cost
         prices = np.array([i.price_per_kg for i in available_ingredients])
 
         # Strict Property-to-Key Matrix Mapping System (no positional indices)
+        # Configured to only include Energy, Protein, and Calcium to avoid tug-of-war conflicts
         NUTRIENT_MAP = {
             "energy": ("min_energy", "max_energy", "energy_kcal", 1.0),
             "cp": ("min_cp", "max_cp", "cp_pct", 100.0),
-            "fat": ("min_fat", "max_fat", "fat_pct", 100.0),
-            "fibre": (None, "max_fibre", "fibre_pct", 100.0),
             "calcium": ("min_calcium", "max_calcium", "calcium_pct", 100.0),
-            "lysine": ("min_lysine", None, "lysine_pct", 100.0),
-            "methionine": ("min_methionine", None, "methionine_pct", 100.0),
-            "avail_phos": ("min_avail_phos", None, "avail_phos_pct", 100.0),
-            "threonine": ("min_threonine", None, "threonine_pct", 100.0),
-            "methionine_cysteine": ("min_methionine_cysteine", None, "methionine_cysteine_pct", 100.0),
-            "sodium": ("min_sodium", None, "sodium_pct", 100.0),
-            "chloride": ("min_chloride", None, "chloride_pct", 100.0),
-            "potassium": ("min_potassium", None, "potassium_pct", 100.0),
-            "linoleic_acid": ("min_linoleic_acid", None, "linoleic_acid_pct", 100.0),
         }
 
         # scipy linprog: minimise c @ x  subject to  A_ub @ x <= b_ub
@@ -91,15 +92,21 @@ class OptimizerService:
             "ciprofloxacin", "enrofloxacin", "growth promoter", "antibiotic", "antimicrobial"
         ]
 
-        # Upper bound: allow any single ingredient to take up to the entire batch size,
-        # EXCEPT medically important antibiotics which are locked to zero (x = 0)
+        # Per-ingredient inclusion bounds — respect user-defined min/max (kg)
+        # Antibiotics are always locked to (0, 0) regardless of user input
         bounds = []
         for ing in available_ingredients:
             name_lower = ing.name.lower()
             if any(kw in name_lower for kw in ANTIBIOTIC_KEYWORDS):
                 bounds.append((0.0, 0.0))
             else:
-                bounds.append((0.0, requested_batch_kg))
+                lower = ing.min_inclusion_kg if ing.min_inclusion_kg > 0 else 0.0
+                # max_inclusion_kg == 0 means "no cap" → use full batch_kg as ceiling
+                upper = ing.max_inclusion_kg if ing.max_inclusion_kg > 0 else requested_batch_kg
+                # Guard: ensure lower <= upper (user error), clamp lower to upper if invalid
+                if lower > upper:
+                    lower = upper
+                bounds.append((lower, upper))
  
         result = linprog(
             prices,
@@ -111,6 +118,68 @@ class OptimizerService:
             method='highs'
         )
 
+        # Target relaxation attempt loop if strict LP is infeasible
+        is_relaxed = False
+        relaxation_pct = 0.0
+        
+        if not result.success:
+            for relaxation in [0.10, 0.25, 0.50]:
+                relaxed_A_ub, relaxed_b_ub = [], []
+                for key, (min_key, max_key, ing_attr, divisor) in NUTRIENT_MAP.items():
+                    coeff = np.array([getattr(i, ing_attr, 0.0) / divisor for i in available_ingredients])
+                    if min_key:
+                        min_val = getattr(target, min_key, None)
+                        if min_val is not None and min_val > 0.0:
+                            relaxed_A_ub.append(-coeff)
+                            relaxed_b_ub.append(-((min_val * (1.0 - relaxation)) / divisor) * requested_batch_kg)
+                    if max_key:
+                        max_val = getattr(target, max_key, None)
+                        if max_val is not None and max_val > 0.0:
+                            relaxed_A_ub.append(coeff)
+                            relaxed_b_ub.append(((max_val * (1.0 + relaxation)) / divisor) * requested_batch_kg)
+                
+                result_relaxed = linprog(
+                    prices,
+                    A_ub=np.array(relaxed_A_ub) if relaxed_A_ub else None,
+                    b_ub=np.array(relaxed_b_ub) if relaxed_b_ub else None,
+                    A_eq=np.array(A_eq),
+                    b_eq=np.array(b_eq),
+                    bounds=bounds,
+                    method='highs'
+                )
+                if result_relaxed.success:
+                    result = result_relaxed
+                    is_relaxed = True
+                    relaxation_pct = relaxation * 100
+                    break
+
+        # DEVELOPMENT TRACE: Output all feasible solution combinations / details to the console
+        print("\n=== DEVELOPMENT TRACE: FEASIBLE SOLUTIONS AND LP METRICS ===")
+        print(f"Solver Status: {result.message}")
+        print(f"Requested Batch Size: {requested_batch_kg} kg")
+        
+        if result.success and result.fun is not None and result.x is not None:
+            print(f"Total Objective (Ingredient Cost): Rs. {result.fun:.2f}")
+            print("\nIngredient Quantities in Optimal Mix:")
+            for idx, ing in enumerate(available_ingredients):
+                qty = result.x[idx]
+                print(f"  - {ing.name} ({ing.ingredient_id}): {qty:.4f} kg @ Rs. {ing.price_per_kg:.2f}/kg (Subtotal: Rs. {qty * ing.price_per_kg:.2f})")
+                
+            print("\nConstraint Valuation Metrics:")
+            # Show actual values of constraints vs targets
+            for key, (min_key, max_key, ing_attr, divisor) in NUTRIENT_MAP.items():
+                actual_total = sum((getattr(ing, ing_attr, 0.0) / divisor) * result.x[i] for i, ing in enumerate(available_ingredients))
+                actual_pct = (actual_total / requested_batch_kg) * divisor
+                min_val = getattr(target, min_key, None) if min_key else None
+                max_val = getattr(target, max_key, None) if max_key else None
+                min_str = f"Min: {min_val}" if min_val is not None else "Min: N/A"
+                max_str = f"Max: {max_val}" if max_val is not None else "Max: N/A"
+                print(f"  - {key.upper()}: Actual = {actual_pct:.4f} ({min_str}, {max_str})")
+        else:
+            print("Total Objective (Ingredient Cost): N/A (Infeasible / Failed)")
+            print("No quantities available (Problem is infeasible).")
+        print("============================================================\n")
+
         if not result.success:
             return OptimizeResponse(
                 success=False,
@@ -121,6 +190,7 @@ class OptimizerService:
                 ),
                 optimized_quantities={},
                 formulation=None,
+                current_formulation=current_formulation,
             )
 
         # Build optimized ingredient list and run through calculation engine
@@ -144,11 +214,16 @@ class OptimizerService:
             requested_batch_kg=requested_batch_kg
         )
 
+        msg = f"Optimal formula found. Cost: Rs. {formulation.cost_per_kg:.2f}/kg"
+        if is_relaxed:
+            msg = f"Recommendation found by relaxing targets by {relaxation_pct:.0f}% due to strict constraints being infeasible."
+
         return OptimizeResponse(
             success=True,
-            message=f"Optimal formula found. Cost: Rs. {formulation.cost_per_kg:.2f}/kg",
+            message=msg,
             optimized_quantities=optimized_quantities,
             formulation=formulation,
+            current_formulation=current_formulation,
         )
 
 if __name__ == "__main__":

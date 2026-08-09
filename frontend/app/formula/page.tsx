@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useStore } from '@/lib/store'
 import { api } from '@/lib/api'
 import { toast } from 'sonner'
@@ -42,14 +42,19 @@ export default function FormulaPage() {
   const [comparisonData, setComparisonData] = useState<{
     beforeResult: CalculateResponse
     optimizedQuantities: Record<string, number>
-    optimizedResult: CalculateResponse
+    optimizedResult: CalculateResponse | null
+    isFeasible?: boolean
+    message?: string
   } | null>(null)
+
+  const lastOptimizedKeyRef = useRef<string>('')
 
   const {
     ingredients,
     quantities,
     additives,
     prices,
+    inclusions,
     targets,
     activeTarget,
     fixedCostPerTon,
@@ -65,6 +70,8 @@ export default function FormulaPage() {
     setResult,
     saveFormula,
     resetToDefaults,
+    tourStep,
+    setTourStep,
   } = useStore()
 
   const [selectedCategory, setSelectedCategory] = useState<string>('A. BROILER FEEDS (MEAT PRODUCTION)')
@@ -180,47 +187,14 @@ export default function FormulaPage() {
 
     setOptimizing(true)
     try {
-      const resp = await api.optimize(ingredients, prices, activeTarget, fixedCostPerTon, requestedBatchKg)
-      if (resp.success && resp.formulation) {
-        const currentManualResult = result || {
-          energy_kcal_per_kg: 0,
-          cp_pct: 0,
-          fat_pct: 0,
-          fibre_pct: 0,
-          calcium_pct: 0,
-          lysine_pct: 0,
-          methionine_pct: 0,
-          avail_phos_pct: 0,
-          threonine_pct: 0,
-          methionine_cysteine_pct: 0,
-          sodium_pct: 0,
-          chloride_pct: 0,
-          potassium_pct: 0,
-          linoleic_acid_pct: 0,
-          aflatoxin_b1_ppb: 0,
-          free_gossypol_ppm: 0,
-          hydrocyanic_acid_ppm: 0,
-          total_batch_kg: 0,
-          ingredient_cost_total: 0,
-          additive_cost_total: 0,
-          fixed_cost: fixedCostPerTon * (requestedBatchKg / 1000.0),
-          total_cost: fixedCostPerTon * (requestedBatchKg / 1000.0),
-          cost_per_kg: 0,
-          ingredient_details: ingredients.map(ing => ({
-            ingredient_id: ing.id,
-            name: ing.name,
-            quantity_kg: quantities[ing.id] || 0,
-            price_per_kg: prices[ing.id] || 0,
-            cost: (quantities[ing.id] || 0) * (prices[ing.id] || 0),
-            unit_protein_cost: ing.cp_pct > 0 ? (prices[ing.id] || 0) / ing.cp_pct : null
-          })),
-          warnings: []
-        }
-
+      const resp = await api.optimize(ingredients, quantities, prices, inclusions, activeTarget, fixedCostPerTon, requestedBatchKg)
+      if (resp.current_formulation) {
         setComparisonData({
-          beforeResult: currentManualResult,
-          optimizedQuantities: resp.optimized_quantities,
-          optimizedResult: resp.formulation
+          beforeResult: resp.current_formulation,
+          optimizedQuantities: resp.success ? resp.optimized_quantities : {},
+          optimizedResult: resp.success ? resp.formulation : null,
+          isFeasible: resp.success,
+          message: resp.message
         })
       } else {
         toast.error(resp.message || 'Could not find a valid formula', { duration: 6000 })
@@ -254,20 +228,92 @@ export default function FormulaPage() {
           </p>
         </div>
         
-        {/* Reset button */}
-        <Button
-          onClick={() => {
-            resetToDefaults()
-            toast.success('Reset formula quantities and optimization calculations')
-          }}
-          variant="outline"
-          size="sm"
-          className="self-end sm:self-auto h-9 border-neutral-200/80 hover:bg-neutral-50 text-neutral-600 rounded-xl gap-1.5 font-bold text-xs shadow-sm hover:shadow"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset All
-        </Button>
+        {/* Actions Group */}
+        <div className="flex items-center gap-2 self-end sm:self-auto">
+          {(tourStep >= 5 || tourStep === 0) && (
+            <Button
+              onClick={() => {
+                setTourStep(1)
+                toast.success('Restarted Onboarding Tour!')
+              }}
+              variant="outline"
+              size="sm"
+              className="h-9 border-neutral-200/80 hover:bg-neutral-50 text-emerald-600 rounded-xl gap-1.5 font-bold text-xs shadow-sm hover:shadow"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Restart Tour
+            </Button>
+          )}
+          
+          <Button
+            onClick={() => {
+              resetToDefaults()
+              toast.success('Reset formula quantities and optimization calculations')
+            }}
+            variant="outline"
+            size="sm"
+            className="h-9 border-neutral-200/80 hover:bg-neutral-50 text-neutral-600 rounded-xl gap-1.5 font-bold text-xs shadow-sm hover:shadow"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset All
+          </Button>
+        </div>
       </div>
+
+      {/* Onboarding Tour Banner - Step 3 & 4 */}
+      {tourStep === 3 && (
+        <div className="p-5 bg-gradient-to-r from-emerald-500 to-green-600 rounded-2xl text-white shadow-md space-y-3 border border-emerald-400/20 animate-fade-in">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-yellow-300 animate-pulse" />
+            <h3 className="text-xs font-black tracking-wider uppercase">Onboarding Tour: Step 3 of 4</h3>
+          </div>
+          <p className="text-xs font-bold leading-normal text-emerald-50">
+            Great! Now you can see your priced raw materials (Energy Grains, Protein Sources, Minerals, Amino Acids, Additives). Next, please select your **Main Division**, **Feed Subtype**, and specify your **Target Batch Size (kg)** from the dropdowns and inputs below.
+          </p>
+          <div className="pt-1 flex items-center gap-3">
+            <Button
+              onClick={() => setTourStep(4)}
+              className="bg-white hover:bg-neutral-50 text-emerald-700 font-extrabold text-xs h-9 px-5 rounded-xl gap-1.5 shadow"
+            >
+              Next Step
+            </Button>
+            <Button
+              onClick={() => setTourStep(0)}
+              variant="ghost"
+              className="text-emerald-100 hover:text-white font-bold text-xs h-9 hover:bg-white/10 rounded-xl"
+            >
+              Skip Onboarding
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {tourStep === 4 && (
+        <div className="p-5 bg-gradient-to-r from-emerald-500 to-green-600 rounded-2xl text-white shadow-md space-y-3 border border-emerald-400/20 animate-fade-in animate-pulse">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-yellow-300 animate-pulse" />
+            <h3 className="text-xs font-black tracking-wider uppercase">Onboarding Tour: Step 4 of 4</h3>
+          </div>
+          <p className="text-xs font-bold leading-normal text-emerald-50">
+            Finally, run the scipy linear solver by clicking the **Auto-Optimize** button in the Cost Panel (on the right) to find the cheapest valid feed mix composition.
+          </p>
+          <div className="pt-1 flex items-center gap-3">
+            <Button
+              onClick={() => setTourStep(5)}
+              className="bg-white hover:bg-neutral-50 text-emerald-700 font-extrabold text-xs h-9 px-5 rounded-xl gap-1.5 shadow"
+            >
+              Finish Tour
+            </Button>
+            <Button
+              onClick={() => setTourStep(0)}
+              variant="ghost"
+              className="text-emerald-100 hover:text-white font-bold text-xs h-9 hover:bg-white/10 rounded-xl"
+            >
+              Skip Onboarding
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Target Profile Picker */}
       <div className="p-5 bg-white border border-neutral-200/80 rounded-2xl shadow-sm space-y-4">
@@ -431,8 +477,60 @@ export default function FormulaPage() {
             </div>
           )}
 
-          {/* Decoupled User Flow Guide Overlay / Empty Workspace Notice */}
-          {isWorkspaceEmpty ? (
+          {tourStep > 0 && tourStep < 3 ? (
+            <div className="max-w-2xl mx-auto p-8 border border-neutral-200/80 bg-white rounded-3xl text-center space-y-6 shadow-sm my-6 animate-fade-in">
+              <div className="h-16 w-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto">
+                <Sparkles className="h-8 w-8 text-emerald-600 animate-pulse" />
+              </div>
+              
+              {tourStep === 1 ? (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-black text-neutral-800 tracking-tight">Onboarding Tour: Step 1 of 4</h3>
+                    <p className="text-xs font-bold text-neutral-500 max-w-md mx-auto leading-relaxed">
+                      Welcome to FeedFormulator! Before we optimize your feed recipe, please head over to the **Local Market Prices** tab to enter prices for your available raw materials.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <a href="/prices">
+                      <Button
+                        onClick={() => setTourStep(2)}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold text-xs h-11 px-6 shadow-md shadow-emerald-500/10 hover:shadow hover:scale-[1.02] active:scale-[0.98] transition-all gap-1.5"
+                      >
+                        Go to Local Market Prices
+                        <Sparkles className="h-3.5 w-3.5 text-white" />
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-black text-neutral-800 tracking-tight">Onboarding Tour: Step 2 of 4</h3>
+                    <p className="text-xs font-bold text-neutral-500 max-w-md mx-auto leading-relaxed">
+                      You are currently on Step 2. Please click the button below to reach the Local Market Prices page and enter the market rates for your raw materials.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <a href="/prices">
+                      <Button
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold text-xs h-11 px-6 shadow-md shadow-emerald-500/10 hover:shadow hover:scale-[1.02] active:scale-[0.98] transition-all gap-1.5"
+                      >
+                        Open Local Market Prices Page
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              )}
+              
+              <div className="text-[10px] text-neutral-400 font-bold border-t border-neutral-100 pt-4">
+                Already know the flow?{' '}
+                <button onClick={() => setTourStep(0)} className="text-emerald-600 hover:underline font-black">
+                  Skip Tour & Show All
+                </button>
+              </div>
+            </div>
+          ) : isWorkspaceEmpty ? (
             <div className="p-8 bg-emerald-500/[0.02] border border-emerald-100/60 rounded-3xl text-center space-y-5 max-w-2xl mx-auto shadow-sm my-6">
               <div className="h-14 w-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto">
                 <Sparkles className="h-7 w-7 text-emerald-600 animate-pulse" />
@@ -462,6 +560,7 @@ export default function FormulaPage() {
                 ingredients={ingredients}
                 quantities={quantities}
                 prices={prices}
+                inclusions={inclusions}
                 onQuantityChange={setQuantity}
                 requestedBatchKg={requestedBatchKg}
               />
@@ -558,8 +657,13 @@ export default function FormulaPage() {
           prices={prices}
           requestedBatchKg={requestedBatchKg}
           activeTarget={activeTarget}
+          isFeasible={comparisonData.isFeasible}
+          message={comparisonData.message}
           onApply={() => {
+            const targetKey = activeTarget ? `${activeTarget.name}_${requestedBatchKg}_${JSON.stringify(prices)}` : ''
+            lastOptimizedKeyRef.current = targetKey
             setQuantities(comparisonData.optimizedQuantities)
+            setResult(comparisonData.optimizedResult)
             setComparisonData(null)
             toast.success('Optimized AI formula applied successfully!', {
               icon: <Sparkles className="h-4 w-4 text-emerald-600 animate-pulse" />

@@ -297,6 +297,28 @@ DEFAULT_INGREDIENTS = [
         "aflatoxin_b1_ppb": 0.0, "free_gossypol_ppm": 0.0, "hydrocyanic_acid_ppm": 0.0
     },
     {
+    "ingredient_id": "stone_grit",
+    "name": "Stone Grit",
+    "category": "mineral",
+    "energy_kcal": 0.0,
+    "cp_pct": 0.0,
+    "fat_pct": 0.0,
+    "fibre_pct": 0.0,
+    "calcium_pct": 0.1,
+    "lysine_pct": 0.0,
+    "methionine_pct": 0.0,
+    "avail_phos_pct": 0.0,
+    "threonine_pct": 0.0,
+    "methionine_cysteine_pct": 0.0,
+    "sodium_pct": 0.0,
+    "chloride_pct": 0.0,
+    "potassium_pct": 0.0,
+    "linoleic_acid_pct": 0.0,
+    "aflatoxin_b1_ppb": 0.0,
+    "free_gossypol_ppm": 0.0,
+    "hydrocyanic_acid_ppm": 0.0
+},
+    {
         "ingredient_id": "bone_meal",
         "name": "Bone Meal",
         "category": "mineral",

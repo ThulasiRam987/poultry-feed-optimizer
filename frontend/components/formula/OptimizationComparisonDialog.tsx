@@ -35,6 +35,8 @@ interface OptimizationComparisonDialogProps {
   requestedBatchKg: number
   activeTarget: NutrientTarget | null
   onApply: () => void
+  isFeasible?: boolean
+  message?: string
 }
 
 export default function OptimizationComparisonDialog({
@@ -48,12 +50,14 @@ export default function OptimizationComparisonDialog({
   requestedBatchKg,
   activeTarget,
   onApply,
+  isFeasible = true,
+  message,
 }: OptimizationComparisonDialogProps) {
-  if (!beforeResult || !optimizedResult || !optimizedQuantities) return null
+  if (!beforeResult) return null
 
   // Cost difference calculations
   const beforeCostPerKg = beforeResult.cost_per_kg
-  const afterCostPerKg = optimizedResult.cost_per_kg
+  const afterCostPerKg = optimizedResult ? optimizedResult.cost_per_kg : beforeCostPerKg
   const costDiffPerKg = afterCostPerKg - beforeCostPerKg
   const totalSavings = Math.max(0, -costDiffPerKg * requestedBatchKg)
 
@@ -61,7 +65,7 @@ export default function OptimizationComparisonDialog({
   const activeIngredientIds = Array.from(
     new Set([
       ...beforeResult.ingredient_details.map(d => d.ingredient_id),
-      ...Object.keys(optimizedQuantities).filter(id => optimizedQuantities[id] > 0)
+      ...Object.keys(optimizedQuantities || {}).filter(id => (optimizedQuantities?.[id] || 0) > 0)
     ])
   )
 
@@ -71,7 +75,7 @@ export default function OptimizationComparisonDialog({
     
     // SAFE FALLBACK LOGIC (as requested)
     const previousQty = beforeIngredient?.quantity_kg || 0
-    const optimizedQty = optimizedQuantities[id] || 0
+    const optimizedQty = optimizedQuantities ? (optimizedQuantities[id] || 0) : previousQty
     const delta = optimizedQty - previousQty
     const name = ingredientMeta?.name || beforeIngredient?.name || id
     const category = ingredientMeta?.category || 'protein_source'
@@ -141,6 +145,25 @@ export default function OptimizationComparisonDialog({
             </p>
           </div>
         </DialogHeader>
+
+        {/* Infeasible / Relaxed Warning Banner */}
+        {!isFeasible && (
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center gap-3 text-rose-800 text-xs font-bold shadow-sm shrink-0">
+            <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
+            <span>
+              <strong>Formulation Infeasible:</strong> {message || "The linear solver could not satisfy all target constraints (Energy, Protein, Calcium) with the available priced ingredients."} Showing current user recipe.
+            </span>
+          </div>
+        )}
+
+        {isFeasible && message && (message.includes("relaxed") || message.includes("Relaxation")) && (
+          <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 text-amber-800 text-xs font-bold shadow-sm shrink-0">
+            <Info className="h-5 w-5 text-amber-600 shrink-0" />
+            <span>
+              <strong>Relaxed Targets Applied:</strong> {message}
+            </span>
+          </div>
+        )}
 
         {/* Section 1: Hero Financial KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 shrink-0">
@@ -309,7 +332,7 @@ export default function OptimizationComparisonDialog({
                   <TableBody>
                     {nutrientConfig.map((nut) => {
                       const beforeVal = beforeResult[nut.key]
-                      const afterVal = optimizedResult[nut.key]
+                      const afterValStr = optimizedResult ? `${optimizedResult[nut.key].toFixed(2)}${nut.unit}` : '—'
                       
                       // Targets check
                       const minVal = activeTarget ? (activeTarget[nut.minKey as keyof NutrientTarget] as number) : null
@@ -320,10 +343,10 @@ export default function OptimizationComparisonDialog({
                         (!maxVal || beforeVal <= maxVal)
                       )
 
-                      const isAfterMet = !activeTarget || (
-                        (!minVal || afterVal >= minVal) && 
-                        (!maxVal || afterVal <= maxVal)
-                      )
+                      const isAfterMet = optimizedResult ? (!activeTarget || (
+                        (!minVal || optimizedResult[nut.key] >= minVal) && 
+                        (!maxVal || optimizedResult[nut.key] <= maxVal)
+                      )) : false
 
                       let targetString = 'None'
                       if (minVal && maxVal) targetString = `${minVal}–${maxVal}${nut.unit}`
@@ -352,8 +375,8 @@ export default function OptimizationComparisonDialog({
                             )}
                           </TableCell>
 
-                          <TableCell className="py-3 text-right font-extrabold text-emerald-600 text-sm">
-                            {afterVal.toFixed(2)}{nut.unit}
+                          <TableCell className={`py-3 text-right font-extrabold text-sm ${isAfterMet ? 'text-emerald-600' : 'text-neutral-400'}`}>
+                            {afterValStr}
                             {isAfterMet && activeTarget && (
                               <span className="text-[9px] block text-emerald-500 font-extrabold uppercase mt-0.5 flex items-center justify-end gap-0.5">
                                 <Check className="h-3 w-3 shrink-0" /> Target Met
@@ -363,11 +386,13 @@ export default function OptimizationComparisonDialog({
 
                           <TableCell className="py-3 text-center">
                             <Badge className={`font-black text-[10px] px-2 py-0.5 rounded-full border shadow-sm ${
-                              isAfterMet
+                              !optimizedResult
+                                ? 'bg-neutral-50 text-neutral-400 border-neutral-200'
+                                : isAfterMet
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-rose-50 text-rose-700 border-rose-200'
                             }`}>
-                              {isAfterMet ? 'Optimal' : 'Unmet'}
+                              {!optimizedResult ? 'N/A' : isAfterMet ? 'Optimal' : 'Unmet'}
                             </Badge>
                           </TableCell>
                         </TableRow>
@@ -391,7 +416,8 @@ export default function OptimizationComparisonDialog({
           </Button>
           <Button
             onClick={onApply}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs h-10 px-6 shrink-0 shadow-md shadow-emerald-500/10 hover:shadow"
+            disabled={!isFeasible || !optimizedResult}
+            className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:pointer-events-none text-white rounded-2xl font-black text-xs h-10 px-6 shrink-0 shadow-md shadow-emerald-500/10 hover:shadow"
           >
             Apply Optimized Formula
           </Button>

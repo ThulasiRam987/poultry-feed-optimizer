@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { Ingredient, Additive, NutrientTarget, CalculateResponse, SavedFormula } from './types'
+import { Ingredient, Additive, NutrientTarget, CalculateResponse, SavedFormula, IngredientInclusion } from './types'
 import { DEFAULT_INGREDIENTS, DEFAULT_ADDITIVES, DEFAULT_TARGETS } from './ingredients-data'
 
 interface AppStore {
@@ -23,6 +23,10 @@ interface AppStore {
   // Prices
   prices: Record<string, number>           // ingredient_id → ₹/kg
   setPrice: (id: string, price: number) => void
+
+  // Inclusion bounds
+  inclusions: Record<string, IngredientInclusion>  // ingredient_id → { min_kg, max_kg }
+  setInclusion: (id: string, min_kg: number, max_kg: number) => void
 
   // Target
   targets: NutrientTarget[]
@@ -50,6 +54,10 @@ interface AppStore {
 
   // Reset
   resetToDefaults: () => void
+
+  // Tour
+  tourStep: number
+  setTourStep: (step: number) => void
 }
 
 export const useStore = create<AppStore>()(
@@ -59,12 +67,15 @@ export const useStore = create<AppStore>()(
       quantities: {},
       additives: DEFAULT_ADDITIVES.map(name => ({ name, quantity_kg: 0, price_per_kg: 0 })),
       prices: {},
+      inclusions: {},
       targets: DEFAULT_TARGETS,
       activeTarget: null,
-      fixedCostPerTon: 680,
+      fixedCostPerTon: 0,
       requestedBatchKg: 1000,
       result: null,
       savedFormulas: [],
+      tourStep: 1,
+      setTourStep: (tourStep) => set({ tourStep }),
 
       setIngredients: (ingredients) => set({ ingredients }),
       updateIngredient: (id, updates) => set(s => ({
@@ -88,13 +99,16 @@ export const useStore = create<AppStore>()(
         additives: [...s.additives, { name: '', quantity_kg: 0, price_per_kg: 0 }]
       })),
       setPrice: (id, price) => set(s => ({ prices: { ...s.prices, [id]: price } })),
+      setInclusion: (id, min_kg, max_kg) => set(s => ({
+        inclusions: { ...s.inclusions, [id]: { min_kg, max_kg } }
+      })),
       setActiveTarget: (target) => set({ activeTarget: target }),
       addTarget: (target) => set(s => ({ targets: [...s.targets, target] })),
       setFixedCostPerTon: (cost) => set({ fixedCostPerTon: cost }),
       setRequestedBatchKg: (requestedBatchKg) => set({ requestedBatchKg }),
       setResult: (result) => set({ result }),
       saveFormula: (name, result) => {
-        const { quantities, additives, prices, activeTarget } = get()
+        const { quantities, additives, prices, inclusions, activeTarget } = get()
         const formula: SavedFormula = {
           id: Date.now().toString(),
           name,
@@ -102,6 +116,7 @@ export const useStore = create<AppStore>()(
           quantities: { ...quantities },
           additives: [...additives],
           prices: { ...prices },
+          inclusions: { ...inclusions },
           result,
           targetName: activeTarget?.name,
         }
@@ -115,11 +130,12 @@ export const useStore = create<AppStore>()(
         quantities: {},
         additives: s.additives.map(add => ({ ...add, quantity_kg: 0 })),
         result: null,
+        tourStep: 1,
       })),
     }),
-    { 
+    {
       name: 'feedformulator-storage',
-      version: 4,
+      version: 10,
       migrate: (persistedState: any, version: number) => {
         if (version < 3) {
           // Safe baseline reset to sync with the new BIS 2024 database arrays
@@ -130,10 +146,11 @@ export const useStore = create<AppStore>()(
             prices: {},
             targets: DEFAULT_TARGETS,
             activeTarget: null,
-            fixedCostPerTon: 680,
+            fixedCostPerTon: 0,
             requestedBatchKg: 1000,
             result: null,
             savedFormulas: [],
+            tourStep: 1,
           }
         }
         if (version < 4) {
@@ -142,6 +159,43 @@ export const useStore = create<AppStore>()(
             ...persistedState,
             targets: DEFAULT_TARGETS,
             activeTarget: null, // Clear active target to force selector update
+            tourStep: 1,
+          }
+        }
+        if (version < 6) {
+          return {
+            ...persistedState,
+            tourStep: 1,
+          }
+        }
+        if (version < 7) {
+          return {
+            ...persistedState,
+            fixedCostPerTon: 0,
+          }
+        }
+        if (version < 8) {
+          // Force reset all prices to 0 for ingredients and additives
+          return {
+            ...persistedState,
+            prices: {},
+            additives: DEFAULT_ADDITIVES.map(name => ({
+              name,
+              quantity_kg: persistedState.additives?.find((a: any) => a.name === name)?.quantity_kg || 0,
+              price_per_kg: 0
+            }))
+          }
+        }
+        if (version < 9) {
+          return {
+            ...persistedState,
+            ingredients: DEFAULT_INGREDIENTS,
+          }
+        }
+        if (version < 10) {
+          return {
+            ...persistedState,
+            inclusions: {},
           }
         }
         return persistedState

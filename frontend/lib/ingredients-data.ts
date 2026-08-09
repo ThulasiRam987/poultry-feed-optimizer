@@ -299,6 +299,15 @@ export const DEFAULT_INGREDIENTS: Ingredient[] = [
     "aflatoxin_b1_ppb": 0.0, "free_gossypol_ppm": 0.0, "hydrocyanic_acid_ppm": 0.0
   },
   {
+    "id": "stone_grit",
+    "name": "Stone Grit",
+    "category": "mineral",
+    "energy_kcal": 0.0, "cp_pct": 0.0, "fat_pct": 0.0, "fibre_pct": 0.0, "calcium_pct": 0.1,
+    "lysine_pct": 0.0, "methionine_pct": 0.0, "avail_phos_pct": 0.0,
+    "threonine_pct": 0.0, "methionine_cysteine_pct": 0.0, "sodium_pct": 0.0, "chloride_pct": 0.0, "potassium_pct": 0.0, "linoleic_acid_pct": 0.0,
+    "aflatoxin_b1_ppb": 0.0, "free_gossypol_ppm": 0.0, "hydrocyanic_acid_ppm": 0.0
+  },
+  {
     "id": "bone_meal",
     "name": "Bone Meal",
     "category": "mineral",
@@ -361,36 +370,36 @@ export const DEFAULT_TARGETS: NutrientTarget[] = [
   {
     name: "Chick Feed for Layer (CFL) [0–8 Weeks]",
     flock_type: "layer", category: "B. LAYER FEEDS (COMMERCIAL EGG PRODUCTION)",
-    min_energy: 2800, max_energy: 3500, min_cp: 20.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 1.00, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 7.0,
+    min_energy: 2800, min_cp: 20.0,
+    min_calcium: 1.00, min_lysine: 1.00, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 7.0,
     min_threonine: 0.68, min_methionine_cysteine: 0.65, min_sodium: 0.18, min_chloride: 0.18, min_potassium: 0.53, min_linoleic_acid: 1.0
   },
   {
     name: "Grower Feed for Layer (GFL) [9–16 Weeks]",
     flock_type: "layer", category: "B. LAYER FEEDS (COMMERCIAL EGG PRODUCTION)",
-    min_energy: 2500, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 0.70, min_methionine: 0.35, min_avail_phos: 0.40, max_fibre: 9.0,
+    min_energy: 2500, min_cp: 16.0,
+    min_calcium: 1.00, min_lysine: 0.70, min_methionine: 0.35, min_avail_phos: 0.40, max_fibre: 9.0,
     min_threonine: 0.58, min_methionine_cysteine: 0.59, min_sodium: 0.18, min_chloride: 0.18, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Pre-Lay Feed for Layer (PFL) [17–18 Weeks or 5% Production]",
     flock_type: "layer", category: "B. LAYER FEEDS (COMMERCIAL EGG PRODUCTION)",
-    min_energy: 2500, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 2.00, max_calcium: 2.50, min_lysine: 0.70, min_methionine: 0.35, min_avail_phos: 0.40, max_fibre: 9.0,
+    min_energy: 2500, min_cp: 16.0,
+    min_calcium: 2.00, min_lysine: 0.70, min_methionine: 0.35, min_avail_phos: 0.40, max_fibre: 9.0,
     min_threonine: 0.58, min_methionine_cysteine: 0.59, min_sodium: 0.18, min_chloride: 0.18, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Layer Feed for Phase I (LFP-I) [19–45 Weeks]",
     flock_type: "layer", category: "B. LAYER FEEDS (COMMERCIAL EGG PRODUCTION)",
-    min_energy: 2600, max_energy: 3500, min_cp: 18.0, max_cp: 50.0,
-    min_calcium: 3.75, max_calcium: 4.50, min_lysine: 0.70, min_methionine: 0.35, min_avail_phos: 0.35, max_fibre: 9.0,
+    min_energy: 2600, min_cp: 18.0,
+    min_calcium: 3.75, min_lysine: 0.70, min_methionine: 0.35, min_avail_phos: 0.35, max_fibre: 9.0,
     min_threonine: 0.52, min_methionine_cysteine: 0.65, min_sodium: 0.15, min_chloride: 0.15, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Layer Feed for Phase II (LFP-II) [46–72 Weeks]",
     flock_type: "layer", category: "B. LAYER FEEDS (COMMERCIAL EGG PRODUCTION)",
-    min_energy: 2400, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 4.00, max_calcium: 5.00, min_lysine: 0.65, min_methionine: 0.30, min_avail_phos: 0.33, max_fibre: 10.0,
+    min_energy: 2400, min_cp: 16.0,
+    min_calcium: 4.00, min_lysine: 0.65, min_methionine: 0.30, min_avail_phos: 0.33, max_fibre: 10.0,
     min_threonine: 0.52, min_methionine_cysteine: 0.61, min_sodium: 0.15, min_chloride: 0.15, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
 
@@ -398,36 +407,36 @@ export const DEFAULT_TARGETS: NutrientTarget[] = [
   {
     name: "Breeder Chick Feed for Broiler (BCFB) [0–6 Weeks]",
     flock_type: "breeder", category: "C. BROILER BREEDER FEEDS",
-    min_energy: 2650, max_energy: 3500, min_cp: 20.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 0.85, min_methionine: 0.45, min_avail_phos: 0.40, max_fibre: 7.0,
+    min_energy: 2650, min_cp: 20.0,
+    min_calcium: 1.00, min_lysine: 0.85, min_methionine: 0.45, min_avail_phos: 0.40, max_fibre: 7.0,
     min_threonine: 0.70, min_methionine_cysteine: 0.50, min_sodium: 0.20, min_chloride: 0.18, min_potassium: 0.53, min_linoleic_acid: 1.0
   },
   {
     name: "Breeder Grower Feed for Broiler (BGFB) [7–20 Weeks]",
     flock_type: "breeder", category: "C. BROILER BREEDER FEEDS",
-    min_energy: 2800, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 1.00, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 9.0,
+    min_energy: 2800, min_cp: 16.0,
+    min_calcium: 1.00, min_lysine: 1.00, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 9.0,
     min_threonine: 0.60, min_methionine_cysteine: 0.52, min_sodium: 0.15, min_chloride: 0.15, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Breeder Pre-Lay Feed for Broiler (BPFB) [21–23 Weeks]",
     flock_type: "breeder", category: "C. BROILER BREEDER FEEDS",
-    min_energy: 2800, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 2.00, max_calcium: 2.50, min_lysine: 1.00, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 9.0,
+    min_energy: 2800, min_cp: 16.0,
+    min_calcium: 2.00, min_lysine: 1.00, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 9.0,
     min_threonine: 0.60, min_methionine_cysteine: 0.52, min_sodium: 0.15, min_chloride: 0.15, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Breeder Layer Feed for Broiler (BLFB) [Week 23+]",
     flock_type: "breeder", category: "C. BROILER BREEDER FEEDS",
-    min_energy: 2700, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 3.50, max_calcium: 4.50, min_lysine: 0.80, min_methionine: 0.45, min_avail_phos: 0.45, max_fibre: 9.0,
+    min_energy: 2700, min_cp: 16.0,
+    min_calcium: 3.50, min_lysine: 0.80, min_methionine: 0.45, min_avail_phos: 0.45, max_fibre: 9.0,
     min_threonine: 0.52, min_methionine_cysteine: 0.55, min_sodium: 0.17, min_chloride: 0.13, min_potassium: 0.42, min_linoleic_acid: 1.0
   },
   {
     name: "Breeder Broiler Feed for Male (BBFM) [Week 23+]",
     flock_type: "breeder", category: "C. BROILER BREEDER FEEDS",
-    min_energy: 2750, max_energy: 3500, min_cp: 14.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 0.80, min_methionine: 0.40, min_avail_phos: 0.40, max_fibre: 9.0,
+    min_energy: 2750, min_cp: 14.0,
+    min_calcium: 1.00, min_lysine: 0.80, min_methionine: 0.40, min_avail_phos: 0.40, max_fibre: 9.0,
     min_threonine: 0.48, min_methionine_cysteine: 0.50, min_sodium: 0.15, min_chloride: 0.13, min_potassium: 0.42, min_linoleic_acid: 1.0
   },
 
@@ -435,36 +444,36 @@ export const DEFAULT_TARGETS: NutrientTarget[] = [
   {
     name: "Chick Feed for Layer Breeder (CFLB) [0–8 Weeks]",
     flock_type: "breeder", category: "D. LAYER BREEDER FEEDS",
-    min_energy: 2800, max_energy: 3500, min_cp: 20.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 0.95, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 7.0,
+    min_energy: 2800, min_cp: 20.0,
+    min_calcium: 1.00, min_lysine: 0.95, min_methionine: 0.40, min_avail_phos: 0.45, max_fibre: 7.0,
     min_threonine: 0.68, min_methionine_cysteine: 0.65, min_sodium: 0.18, min_chloride: 0.18, min_potassium: 0.53, min_linoleic_acid: 1.0
   },
   {
     name: "Grower Feed for Layer Breeder (GFLB) [9–16 Weeks]",
     flock_type: "breeder", category: "D. LAYER BREEDER FEEDS",
-    min_energy: 2600, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 0.70, min_methionine: 0.40, min_avail_phos: 0.35, max_fibre: 9.0,
+    min_energy: 2600, min_cp: 16.0,
+    min_calcium: 1.00, min_lysine: 0.70, min_methionine: 0.40, min_avail_phos: 0.35, max_fibre: 9.0,
     min_threonine: 0.58, min_methionine_cysteine: 0.59, min_sodium: 0.18, min_chloride: 0.18, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Pre-Lay Feed for Layer Breeder (PFLB) [17–18 Weeks or 5% Egg]",
     flock_type: "breeder", category: "D. LAYER BREEDER FEEDS",
-    min_energy: 2600, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 2.00, max_calcium: 2.50, min_lysine: 0.70, min_methionine: 0.40, min_avail_phos: 0.35, max_fibre: 9.0,
+    min_energy: 2600, min_cp: 16.0,
+    min_calcium: 2.00, min_lysine: 0.70, min_methionine: 0.40, min_avail_phos: 0.35, max_fibre: 9.0,
     min_threonine: 0.58, min_methionine_cysteine: 0.59, min_sodium: 0.18, min_chloride: 0.18, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Breeder Layer Feed (BLF) [Week 19+]",
     flock_type: "breeder", category: "D. LAYER BREEDER FEEDS",
-    min_energy: 2600, max_energy: 3500, min_cp: 17.0, max_cp: 50.0,
-    min_calcium: 3.80, max_calcium: 4.80, min_lysine: 0.70, min_methionine: 0.40, min_avail_phos: 0.40, max_fibre: 9.0,
+    min_energy: 2600, min_cp: 17.0,
+    min_calcium: 3.80, min_lysine: 0.70, min_methionine: 0.40, min_avail_phos: 0.40, max_fibre: 9.0,
     min_threonine: 0.52, min_methionine_cysteine: 0.65, min_sodium: 0.15, min_chloride: 0.15, min_potassium: 0.50, min_linoleic_acid: 1.0
   },
   {
     name: "Breeder Layer Feed for Male (BLFM) [Week 19+]",
     flock_type: "breeder", category: "D. LAYER BREEDER FEEDS",
-    min_energy: 2600, max_energy: 3500, min_cp: 16.0, max_cp: 50.0,
-    min_calcium: 1.00, max_calcium: 1.50, min_lysine: 0.80, min_methionine: 0.40, min_avail_phos: 0.40, max_fibre: 9.0,
+    min_energy: 2600, min_cp: 16.0,
+    min_calcium: 1.00, min_lysine: 0.80, min_methionine: 0.40, min_avail_phos: 0.40, max_fibre: 9.0,
     min_threonine: 0.52, min_methionine_cysteine: 0.65, min_sodium: 0.15, min_chloride: 0.15, min_potassium: 0.50, min_linoleic_acid: 1.0
   }
 ]

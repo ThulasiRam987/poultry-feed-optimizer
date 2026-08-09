@@ -2,7 +2,7 @@ import React from 'react'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { Ingredient } from '@/lib/types'
+import { Ingredient, IngredientInclusion } from '@/lib/types'
 import { useStore } from '@/lib/store'
 import { toast } from 'sonner'
 
@@ -10,6 +10,7 @@ interface IngredientAccordionProps {
   ingredients: Ingredient[]
   quantities: Record<string, number>
   prices: Record<string, number>
+  inclusions: Record<string, IngredientInclusion>
   onQuantityChange: (id: string, qty: number) => void
   requestedBatchKg: number
 }
@@ -18,9 +19,12 @@ export default function IngredientAccordion({
   ingredients,
   quantities,
   prices,
+  inclusions,
   onQuantityChange,
   requestedBatchKg,
 }: IngredientAccordionProps) {
+  const { setInclusion } = useStore()
+
   const categories = [
     { id: 'energy_grain', name: 'Energy Grains', badgeColor: 'bg-blue-50 text-blue-700 border-blue-200' },
     { id: 'protein_source', name: 'Protein Sources', badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -38,6 +42,14 @@ export default function IngredientAccordion({
       })
     }
     onQuantityChange(id, num)
+  }
+
+  const handleInclusionChange = (id: string, field: 'min_kg' | 'max_kg', val: string) => {
+    let num = parseFloat(val) || 0
+    if (num < 0) num = 0
+    const current = inclusions[id] || { min_kg: 0, max_kg: 0 }
+    const updated = { ...current, [field]: num }
+    setInclusion(id, updated.min_kg, updated.max_kg)
   }
 
   return (
@@ -84,6 +96,8 @@ export default function IngredientAccordion({
                 const cpPct = ing.cp_pct
                 const unitProteinCost = cpPct > 0 ? price / cpPct : null
                 const barWidth = Math.min(100, (qty / requestedBatchKg) * 100)
+                const incl = inclusions[ing.id] || { min_kg: 0, max_kg: 0 }
+                const isInclusionInvalid = incl.min_kg > 0 && incl.max_kg > 0 && incl.min_kg > incl.max_kg
 
                 return (
                   <div key={ing.id} className="py-4 relative group">
@@ -95,7 +109,7 @@ export default function IngredientAccordion({
                       />
                     )}
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
                       {/* Name & Badge */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -112,7 +126,8 @@ export default function IngredientAccordion({
                       </div>
 
                       {/* Inputs & Outputs */}
-                      <div className="flex items-center gap-6 shrink-0">
+                      <div className="flex items-end gap-3 shrink-0 flex-wrap justify-end">
+
                         {/* Static Price Tag */}
                         <div className="flex flex-col items-start gap-1 w-20">
                           <span className="text-[10px] text-neutral-400 font-extrabold uppercase">Price</span>
@@ -120,7 +135,7 @@ export default function IngredientAccordion({
                             ₹{price.toFixed(2)} <span className="text-[10px] font-semibold text-neutral-400 ml-0.5">/kg</span>
                           </span>
                         </div>
- 
+
                         {/* Qty Input */}
                         <div className="flex flex-col items-start gap-1">
                           <label className="text-[10px] text-neutral-400 font-extrabold uppercase">Quantity (kg)</label>
@@ -135,7 +150,43 @@ export default function IngredientAccordion({
                             className="h-9 w-24 text-center font-bold text-sm rounded-lg border-neutral-200/80 focus-visible:ring-emerald-500/20"
                           />
                         </div>
- 
+
+                        {/* Min Inclusion Input */}
+                        <div className="flex flex-col items-start gap-1">
+                          <label className="text-[10px] text-blue-500 font-extrabold uppercase">Min Incl. (kg)</label>
+                          <Input
+                            type="number"
+                            min={0}
+                            step={1}
+                            value={incl.min_kg || ''}
+                            onChange={(e) => handleInclusionChange(ing.id, 'min_kg', e.target.value)}
+                            placeholder="0"
+                            className={`h-9 w-20 text-center font-bold text-sm rounded-lg focus-visible:ring-blue-500/20 ${
+                              isInclusionInvalid
+                                ? 'border-rose-400 ring-1 ring-rose-300'
+                                : 'border-blue-200 bg-blue-50/40 focus-visible:border-blue-400'
+                            }`}
+                          />
+                        </div>
+
+                        {/* Max Inclusion Input */}
+                        <div className="flex flex-col items-start gap-1">
+                          <label className="text-[10px] text-amber-600 font-extrabold uppercase">Max Incl. (kg)</label>
+                          <Input
+                            type="number"
+                            min={0}
+                            step={1}
+                            value={incl.max_kg || ''}
+                            onChange={(e) => handleInclusionChange(ing.id, 'max_kg', e.target.value)}
+                            placeholder="0"
+                            className={`h-9 w-20 text-center font-bold text-sm rounded-lg focus-visible:ring-amber-500/20 ${
+                              isInclusionInvalid
+                                ? 'border-rose-400 ring-1 ring-rose-300'
+                                : 'border-amber-200 bg-amber-50/40 focus-visible:border-amber-400'
+                            }`}
+                          />
+                        </div>
+
                         {/* Total Cost Display */}
                         <div className="flex flex-col items-end gap-1 w-24">
                           <span className="text-[10px] text-neutral-400 font-extrabold uppercase">Total Cost</span>
@@ -143,8 +194,16 @@ export default function IngredientAccordion({
                             ₹{cost.toFixed(2)}
                           </span>
                         </div>
+
                       </div>
                     </div>
+
+                    {/* Inline validation warning */}
+                    {isInclusionInvalid && (
+                      <p className="text-[10px] font-bold text-rose-500 mt-1.5 text-right">
+                        ⚠ Min inclusion must be less than or equal to Max inclusion
+                      </p>
+                    )}
                   </div>
                 )
               })}
