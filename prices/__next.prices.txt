@@ -1,0 +1,5 @@
+1:"$Sreact.fragment"
+2:I[5233,["/poultry-feed-optimizer/_next/static/chunks/0fzxc33r80j1y.js","/poultry-feed-optimizer/_next/static/chunks/181ythw9xb2nr.js","/poultry-feed-optimizer/_next/static/chunks/0n~v8~rri7~t2.js","/poultry-feed-optimizer/_next/static/chunks/0_uy88v0inzkj.js"],"default"]
+3:I[73632,["/poultry-feed-optimizer/_next/static/chunks/0fzxc33r80j1y.js","/poultry-feed-optimizer/_next/static/chunks/181ythw9xb2nr.js","/poultry-feed-optimizer/_next/static/chunks/0n~v8~rri7~t2.js","/poultry-feed-optimizer/_next/static/chunks/0_uy88v0inzkj.js"],"default"]
+4:[]
+0:{"rsc":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"isPartial":false,"staleTime":300,"varyParams":"$W4","buildId":"50Fh6ymo1o_oQaTALAUWy"}
