@@ -1,5 +1,11 @@
-import { redirect } from 'next/navigation'
+'use client'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function Home() {
-  redirect('/formula')
+  const router = useRouter()
+  useEffect(() => {
+    router.replace('/formula')
+  }, [router])
+  return null
 }
