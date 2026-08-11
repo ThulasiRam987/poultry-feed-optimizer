@@ -258,6 +258,23 @@ No database. No Docker required. Two terminal windows — backend and frontend. 
 
 ---
 
+## 🚀 Vercel Deployment
+
+The app is deployed as **two separate Vercel projects** from the same repo — one for the Next.js frontend, one for the FastAPI backend.
+
+| Project | Root Directory | Framework | Key Env Var |
+|---|---|---|---|
+| Frontend | `frontend` | Next.js | `NEXT_PUBLIC_API_URL` = backend Vercel URL |
+| Backend | `backend` | Other | `FRONTEND_URL` = frontend Vercel URL |
+
+**Setup:**
+1. Import the repo twice on [vercel.com/new](https://vercel.com/new) — once with root `frontend`, once with root `backend`.
+2. Set the environment variables on each project (see table above).
+3. Redeploy both after setting env vars.
+4. Verify: `GET /health` on the backend URL should return `{"status": "ok"}`.
+
+
+
 ## 📊 Local Storage Strategy
 
 All user data lives in the browser via Zustand `persist` middleware (store version 10). No server writes needed.
