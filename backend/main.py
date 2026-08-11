@@ -10,8 +10,8 @@ from ingredients_data import DEFAULT_INGREDIENTS, DEFAULT_ADDITIVES, DEFAULT_TAR
 app = FastAPI(title="FeedFormulator API", version="2.0.0")
 
 # CORS middleware configuration
-# Set FRONTEND_URL env var in Vercel to your frontend deployment URL
-# e.g. https://poultry-feed-optimizer.vercel.app
+# allow_origin_regex covers all Vercel preview and production URLs
+# FRONTEND_URL env var adds any additional custom domain if needed
 ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -24,7 +24,7 @@ if frontend_url:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )
