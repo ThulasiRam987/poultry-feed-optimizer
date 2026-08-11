@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from schemas import (CalculateRequest, CalculateResponse,
@@ -9,9 +10,20 @@ from ingredients_data import DEFAULT_INGREDIENTS, DEFAULT_ADDITIVES, DEFAULT_TAR
 app = FastAPI(title="FeedFormulator API", version="2.0.0")
 
 # CORS middleware configuration
+# Set FRONTEND_URL env var in Vercel to your frontend deployment URL
+# e.g. https://poultry-feed-optimizer.vercel.app
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+frontend_url = os.environ.get("FRONTEND_URL")
+if frontend_url:
+    ALLOWED_ORIGINS.append(frontend_url.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
